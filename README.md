@@ -28,6 +28,7 @@ Zum Veröffentlichen genügt jeder statische Webspace. Dieses Repo wird über Gi
 - Proben würfeln: Eigenschaft (1W20), Talent (3W20 mit Qualitätsstufe), Attacke/Parade/Fernkampf, Schaden
 - Würfelprotokoll und Notizen pro Held
 - Export und Import als JSON-Datei
+- **Freier Modus** pro Held (Bereich „Held“): Regelprüfung aus, Werte direkt eintippen ohne Grenzen, eigene Werte für LeP, SK, ZK, AW, INI, GS, Schicksalspunkte und AT/PA/FK, eigene Spezies. Die AP-Bilanz läuft nur zur Information mit
 
 ## Daten
 

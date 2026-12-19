@@ -24,16 +24,29 @@ HB.VIEWS = [
 /* ---------- Hilfsbausteine ---------- */
 const banner = (title, sub) => `<header class="pg-banner"><h1 class="pg-banner__title">${esc(title)}</h1>${sub ? `<p class="pg-banner__sub">${esc(sub)}</p>` : ''}</header>`;
 
-/* Stepper für einen Zahlenwert unter `path` (z.B. "attrs.MU") */
-const stepper = (path, value, { min, max, label, factor, bare }) => {
+/* Stepper für einen Zahlenwert unter `path` (z.B. "attrs.MU").
+   Grenzen kommen aus HB.limits; im freien Modus ist der Wert ein Zahlenfeld.
+   `middle` ersetzt die Wertanzeige (z.B. durch einen Würfelknopf). */
+const stepper = (h, path, value, { label, factor, middle }) => {
+  const [min, max] = HB.limits(h, path.split('.')[0]);
   const up = value < max ? HB.stepCost(value + 1, factor) : null;
+  const shown = h.freeMode
+    ? `<input type="number" inputmode="numeric" min="${min}" max="${max}" value="${value}" data-path="${esc(path)}" data-fkey="val:${esc(path)}" aria-label="${esc(label)}">`
+    : (middle || `<output aria-label="${esc(label)}">${value}</output>`);
   return `<span class="pg-stepper">
     <button type="button" data-act="dec" data-path="${esc(path)}" data-fkey="dec:${esc(path)}" aria-label="${esc(label)} senken" ${value <= min ? 'disabled' : ''}>−</button>
-    ${bare ? '' : `<output aria-label="${esc(label)}">${value}</output>`}
-    <button type="button" data-act="inc" data-path="${esc(path)}" data-fkey="inc:${esc(path)}" aria-label="${esc(label)} steigern${up ? ` für ${up} AP` : ''}" ${value >= max ? 'disabled' : ''}>+</button>
+    ${shown}
+    <button type="button" data-act="inc" data-path="${esc(path)}" data-fkey="inc:${esc(path)}" aria-label="${esc(label)} steigern${up && !h.freeMode ? ` für ${up} AP` : ''}" ${value >= max ? 'disabled' : ''}>+</button>
   </span>`;
 };
-const nextCost = (value, max, factor) => (value < max ? `<span class="pg-stepper__cost">nächste: ${HB.stepCost(value + 1, factor)} AP</span>` : '<span class="pg-stepper__cost">Maximum</span>');
+const nextCost = (h, value, kind, factor) => {
+  const max = HB.limits(h, kind)[1];
+  return value < max ? `<span class="pg-stepper__cost">nächste: ${HB.stepCost(value + 1, factor)} AP</span>` : '<span class="pg-stepper__cost">Maximum</span>';
+};
+/* Warnzeichen nur mit Regelprüfung */
+const overMax = (h, value, max) => (!h.freeMode && value > max ? ` <span class="hb-warn" title="Höchstwert ${max}">!</span>` : '');
+/* Feld für einen eigenen Wert im freien Modus; leer = berechneter Wert */
+const ownField = (attrs, calc, label) => `<input class="pg-input hb-own" type="number" inputmode="numeric" ${attrs} placeholder="${calc}" aria-label="${esc(label)}: eigener Wert, leer = ${calc}">`;
 
 const statTiles = h => `<div class="pg-stats hb-4">${HB.ATTRS.map(k =>
   `<button class="pg-stat" data-act="roll-attr" data-k="${k}" data-fkey="roll:${k}" aria-label="${HB.ATTR_NAMES[k]} ${h.attrs[k]}, Probe würfeln"><span class="pg-stat__label">${k}</span><span class="pg-stat__value">${h.attrs[k]}</span><small>${HB.ATTR_NAMES[k]}</small></button>`).join('')}</div>`;
@@ -49,19 +62,19 @@ const logList = (h, n) => h.log.length
   ? h.log.slice(0, n).map(r => `<li><span>${esc(r.t)}</span><span class="${r.ok ? 'ok' : 'no'}">${r.ok ? 'gelungen' : 'misslungen'}</span></li>`).join('')
   : '<li><span class="hb-empty">Noch nichts gewürfelt.</span></li>';
 
-const subtitle = h => [h.epithet && `„${h.epithet}“`, h.species, h.culture, h.profession].filter(Boolean).join(' · ');
+const subtitle = h => [h.epithet && `„${h.epithet}“`, h.species === HB.CUSTOM_SPECIES ? h.customSpecies.name : h.species, h.culture, h.profession].filter(Boolean).join(' · ');
 
 /* ---------- Seitenleiste ---------- */
 HB.renderSide = (h, view) => {
   const sel = document.getElementById('hero-select');
   sel.innerHTML = HB.state.heroes.map(x => `<option value="${esc(x.id)}" ${x.id === h.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
   document.getElementById('hero-card').innerHTML =
-    `<span class="pg-seal">${esc((h.name.trim()[0] || '?').toUpperCase())}</span><div><span class="pg-sidebar__name">${esc(h.name.split(',')[0])}</span><span class="pg-sidebar__meta">${esc([h.species, h.profession].filter(Boolean).join(' · '))}</span></div>`;
+    `<span class="pg-seal">${esc((h.name.trim()[0] || '?').toUpperCase())}</span><div><span class="pg-sidebar__name">${esc(h.name.split(',')[0])}</span><span class="pg-sidebar__meta">${esc([h.species === HB.CUSTOM_SPECIES ? h.customSpecies.name : h.species, h.profession].filter(Boolean).join(' · '))}</span>${h.freeMode ? '<span class="pg-badge hb-free">Freier Modus</span>' : ''}</div>`;
   document.getElementById('nav').innerHTML = HB.VIEWS.map(([id, label, icon]) =>
     `<a class="pg-nav__item" href="#${id}" ${id === view ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${label}${id === 'protokoll' && h.log.length ? `<span class="pg-nav__count">${h.log.length}</span>` : ''}</a>`).join('');
   const ap = HB.apBreakdown(h);
   document.getElementById('ap-box').innerHTML =
-    `<div><small>AP</small><b>${thou(h.apTotal)}</b></div><div><small>AUSGEG.</small><b>${thou(ap.spent)}</b></div><div><small>FREI</small><b class="${ap.free < 0 ? 'neg' : ''}">${thou(ap.free)}</b></div>`;
+    `<div><small>AP</small><b>${thou(h.apTotal)}</b></div><div><small>AUSGEG.</small><b>${thou(ap.spent)}</b></div><div><small>FREI</small><b class="${h.freeMode ? 'off' : ap.free < 0 ? 'neg' : ''}">${thou(ap.free)}</b></div>`;
 };
 
 /* ---------- Übersicht ---------- */
@@ -108,7 +121,7 @@ HB.view_uebersicht = h => {
     <div class="pg-panel pg-span-6">
       <h3 class="pg-h3">AP-Bilanz</h3>
       <div class="pg-bars">${ap.rows.filter(r => r[1]).map(([n, v]) => `<div class="pg-bar"><span>${n}</span><span><i class="pg-bar__fill${v < 0 ? ' pg-bar__fill--neg' : ''}" style="width:${100 * Math.abs(v) / maxBar}%"></i></span><span>${thou(v)}</span></div>`).join('')}</div>
-      <p style="margin:var(--space-3) 0 0"><strong>${thou(ap.free)} AP frei</strong> <span class="hb-muted">von ${thou(h.apTotal)}</span>${ap.free < 0 ? ' <span class="hb-warn">– zu viel ausgegeben</span>' : ''}</p>
+      <p style="margin:var(--space-3) 0 0"><strong>${thou(ap.free)} AP frei</strong> <span class="hb-muted">von ${thou(h.apTotal)}</span>${ap.free < 0 && !h.freeMode ? ' <span class="hb-warn">– zu viel ausgegeben</span>' : ''}${h.freeMode ? ' <span class="hb-muted">– nur zur Info, freier Modus</span>' : ''}</p>
     </div>
     <div class="pg-panel pg-span-6">
       <h3 class="pg-h3">Vorteile, Nachteile, Sonderfertigkeiten</h3>
@@ -122,6 +135,19 @@ HB.view_uebersicht = h => {
   </div>`;
 };
 
+/* ---------- Eigene Spezies ---------- */
+const customSpecies = h => {
+  const cs = h.customSpecies;
+  const f = (k, label, type = 'number', title = '') => `<label class="pg-field" ${title ? `title="${title}"` : ''}><span class="pg-field__label">${label}</span>
+    <input class="pg-input" ${type === 'number' ? 'type="number" inputmode="numeric"' : 'autocomplete="off"'} data-cs="${k}" data-fkey="cs:${k}" value="${esc(cs[k])}"></label>`;
+  return `<div class="pg-panel" style="margin:0 0 var(--space-4)">
+    <h3 class="pg-panel__title">Eigene Spezies</h3>
+    ${f('name', 'Name', 'text')}
+    <div class="hb-cs">${f('ap', 'AP', 'number', 'AP-Kosten der Spezies')}${f('le', 'LE', 'number', 'Lebensenergie-Grundwert')}${f('sk', 'SK', 'number', 'Seelenkraft-Grundwert')}${f('zk', 'ZK', 'number', 'Zähigkeit-Grundwert')}${f('gs', 'GS', 'number', 'Geschwindigkeit')}</div>
+    <p class="pg-small" style="margin:0">Grundwerte: LE, SK und ZK fließen in die abgeleiteten Werte ein, GS wird direkt übernommen.</p>
+  </div>`;
+};
+
 /* ---------- Held (Stammdaten) ---------- */
 HB.view_held = h => {
   const field = (key, label, extra = '') => `<label class="pg-field"><span class="pg-field__label">${label}</span><input class="pg-input" id="f-${key}" data-field="${key}" value="${esc(h[key])}" ${extra}></label>`;
@@ -131,8 +157,10 @@ HB.view_held = h => {
       ${field('name', 'Name', 'maxlength="80" autocomplete="off"')}
       ${field('epithet', 'Beiname', 'autocomplete="off"')}
       <label class="pg-field"><span class="pg-field__label">Spezies</span>
-        <select class="pg-select" id="f-species" data-field="species">${Object.entries(HB.SPECIES).map(([n, s]) => `<option value="${n}" ${n === h.species ? 'selected' : ''}>${n} (${s.ap} AP)</option>`).join('')}</select>
-        <span class="pg-field__hint">Eigenschaftsänderungen: ${esc(HB.SPECIES[h.species].mods)}. Sie verschieben nur die Höchstwerte bei der Erschaffung; die AP-Kosten werden automatisch abgezogen.</span></label>
+        <select class="pg-select" id="f-species" data-field="species">${Object.entries(HB.SPECIES).map(([n, s]) => `<option value="${n}" ${n === h.species ? 'selected' : ''}>${n} (${s.ap} AP)</option>`).join('')}
+          ${h.freeMode || h.species === HB.CUSTOM_SPECIES ? `<option value="${HB.CUSTOM_SPECIES}" ${h.species === HB.CUSTOM_SPECIES ? 'selected' : ''}>Eigene Spezies …</option>` : ''}</select>
+        <span class="pg-field__hint">${h.species === HB.CUSTOM_SPECIES ? 'Werte der eigenen Spezies unten festlegen.' : `Eigenschaftsänderungen: ${esc(HB.SPECIES[h.species].mods)}. Sie verschieben nur die Höchstwerte bei der Erschaffung; die AP-Kosten werden automatisch abgezogen.`}</span></label>
+      ${h.species === HB.CUSTOM_SPECIES ? customSpecies(h) : ''}
       ${field('culture', 'Kultur', 'autocomplete="off"')}
       ${field('profession', 'Profession', 'autocomplete="off"')}
     </div>
@@ -149,6 +177,11 @@ HB.view_held = h => {
           <button class="pg-btn pg-btn--secondary" data-act="convert">Übernehmen</button>
         </div>
       </aside>
+      <section class="pg-panel hb-group">
+        <h3 class="pg-panel__title">Freier Modus</h3>
+        <label class="pg-check"><input type="checkbox" id="f-freeMode" data-fkey="f-freeMode" ${h.freeMode ? 'checked' : ''}> Regelprüfung aus, freie Bearbeitung</label>
+        <p class="pg-small" style="margin:var(--space-2) 0 0">Für Hausregeln und Sonderfälle: Alle Werte lassen sich direkt eintippen, ohne Mindest- und Höchstwerte. Warnungen zu Höchstwerten und AP-Grenzen entfallen. Abgeleitete Werte, AT, PA und FK lassen sich mit eigenen Werten überschreiben, und eine eigene Spezies ist wählbar. Die AP-Bilanz läuft nur noch zur Information mit. Ausschalten stellt die Regelprüfung wieder her; eingetragene Werte bleiben erhalten.</p>
+      </section>
       <div class="hb-row">
         <button class="pg-btn pg-btn--ghost" data-act="hero-dup">Held duplizieren</button>
         <button class="pg-btn pg-btn--ghost" data-act="hero-del" style="color:var(--danger-600)">Held löschen</button>
@@ -160,31 +193,29 @@ HB.view_held = h => {
 /* ---------- Eigenschaften ---------- */
 HB.view_eigenschaften = h => {
   const sum = HB.ATTRS.reduce((s, a) => s + h.attrs[a], 0);
-  const lepMax = 50;
-  return `${banner('Eigenschaften', 'Steigern mit + und −, auf die Zahl tippen zum Würfeln')}
+  return `${banner('Eigenschaften', h.freeMode ? 'Freier Modus: Werte direkt eintragen, ohne Grenzen' : 'Steigern mit + und −, auf die Zahl tippen zum Würfeln')}
   <div class="hb-attrs">${HB.ATTRS.map(k => `<div class="hb-attr">
       <span class="pg-stat__label">${k}</span>
-      <span class="pg-stepper">
-        <button type="button" data-act="dec" data-path="attrs.${k}" data-fkey="dec:attrs.${k}" aria-label="${HB.ATTR_NAMES[k]} senken" ${h.attrs[k] <= 8 ? 'disabled' : ''}>−</button>
-        <button class="pg-stat__value" data-act="roll-attr" data-k="${k}" data-fkey="roll:${k}" aria-label="${HB.ATTR_NAMES[k]} ${h.attrs[k]} würfeln">${h.attrs[k]}</button>
-        <button type="button" data-act="inc" data-path="attrs.${k}" data-fkey="inc:attrs.${k}" aria-label="${HB.ATTR_NAMES[k]} steigern" ${h.attrs[k] >= 25 ? 'disabled' : ''}>+</button>
-      </span>
+      ${stepper(h, 'attrs.' + k, h.attrs[k], { label: HB.ATTR_NAMES[k], factor: 'E',
+        middle: `<button class="pg-stat__value" data-act="roll-attr" data-k="${k}" data-fkey="roll:${k}" aria-label="${HB.ATTR_NAMES[k]} ${h.attrs[k]} würfeln">${h.attrs[k]}</button>` })}
       <small class="hb-muted">${HB.ATTR_NAMES[k]}</small>
-      ${nextCost(h.attrs[k], 25, 'E')}
+      ${h.freeMode ? `<button class="pg-btn pg-btn--ghost pg-btn--sm" data-act="roll-attr" data-k="${k}" data-fkey="roll:${k}">Würfeln</button>` : nextCost(h, h.attrs[k], 'attrs', 'E')}
     </div>`).join('')}</div>
   <p class="pg-small">Summe der Eigenschaftspunkte: <strong>${sum}</strong>. Bis 14 kostet jeder Punkt 15 AP, danach je Stufe 15 AP mehr.</p>
   <div class="pg-grid" style="margin-top:var(--space-4)">
     <div class="pg-span-8">
       <h3 class="pg-table-title">Abgeleitete Werte</h3>
       <div class="pg-table-wrap"><table class="pg-table">
-        <thead><tr><th>Wert</th><th>Wert</th><th class="hb-hide-sm">Berechnung</th></tr></thead>
-        <tbody>${HB.derived(h).map(d => `<tr><td class="pg-table__text">${d.name}</td><td>${d.value}</td><td class="pg-table__text pg-small hb-hide-sm">${esc(d.formula)}</td></tr>`).join('')}</tbody>
+        <thead><tr><th>Wert</th><th>Wert</th>${h.freeMode ? '<th>Eigener Wert</th>' : ''}<th class="hb-hide-sm">Berechnung</th></tr></thead>
+        <tbody>${HB.derived(h).map(d => `<tr><td class="pg-table__text">${d.name}</td><td data-calc="dv:${d.key}">${d.value}${d.overridden ? '<sup title="eigener Wert">*</sup>' : ''}</td>
+          ${h.freeMode ? `<td class="hb-num">${ownField(`data-ovr="${d.key}" data-fkey="ovr:${d.key}" value="${h.overrides[d.key] ?? ''}"`, d.computed ?? d.value, d.name)}</td>` : ''}
+          <td class="pg-table__text pg-small hb-hide-sm">${esc(d.formula)}</td></tr>`).join('')}</tbody>
       </table></div>
     </div>
     <div class="pg-span-4">
       <h3 class="pg-table-title">Lebenspunkte zukaufen</h3>
-      ${stepper('lepBought', h.lepBought, { min: 0, max: lepMax, label: 'Zugekaufte LeP', factor: 'D' })}
-      ${nextCost(h.lepBought, lepMax, 'D')}
+      ${stepper(h, 'lepBought', h.lepBought, { label: 'Zugekaufte LeP', factor: 'D' })}
+      ${nextCost(h, h.lepBought, 'lepBought', 'D')}
       <aside class="pg-box">
         <h3 class="pg-box__title">Aus alt mach neu</h3>
         <p>Seelenkraft und Zähigkeit ersetzen die alte Magieresistenz. Abweichende Werte sind normal.</p>
@@ -204,9 +235,9 @@ HB.view_talente = h => {
       <thead><tr><th>Talent</th><th class="hb-hide-sm">Probe</th><th class="hb-hide-sm">StF</th><th class="hb-hide-sm" title="Belastung wirkt sich aus">BE</th><th>FW</th><th></th></tr></thead>
       <tbody>${rows.map(([n, p, f, be]) => {
         const fw = h.talents[n] || 0, max = HB.talentMax(h, n);
-        return `<tr><td class="pg-table__text">${esc(n)}${fw > max ? ` <span class="hb-warn" title="Höchstwert ${max}">!</span>` : ''}</td>
+        return `<tr><td class="pg-table__text">${esc(n)}${overMax(h, fw, max)}</td>
           <td class="hb-hide-sm">${p.join('/')}</td><td class="hb-hide-sm">${f}</td><td class="hb-hide-sm">${be}</td>
-          <td>${stepper('talents.' + n, fw, { min: 0, max: 25, label: n, factor: f })}${nextCost(fw, 25, f)}</td>
+          <td>${stepper(h, 'talents.' + n, fw, { label: n, factor: f })}${nextCost(h, fw, 'talents', f)}</td>
           <td><button class="pg-btn pg-btn--secondary pg-btn--sm" data-act="roll-tal" data-n="${esc(n)}" data-fkey="rt:${esc(n)}">Probe</button></td></tr>`;
       }).join('')}</tbody></table></div></div>`;
   }).join('');
@@ -227,11 +258,15 @@ HB.view_kampf = h => {
   const roll = (n, k, v, label) => `<button class="pg-btn pg-btn--secondary pg-btn--sm" data-act="roll-cb" data-n="${n}" data-k="${k}" aria-label="${label} ${n} würfeln">${v}</button>`;
   const row = ([n, lead, f, ranged]) => {
     const c = HB.COMBAT_MAP[n], v = HB.combatValues(h, n), max = HB.combatMax(h, n);
-    return `<tr><td class="pg-table__text">${n}${c.ext ? '<sup title="aus einem Erweiterungsband">*</sup>' : ''}${v.ktw > max ? ` <span class="hb-warn" title="Höchstwert ${max}">!</span>` : ''}</td>
+    const o = h.combatOverrides[n] || {};
+    /* Im freien Modus unter jedem Wert ein Feld für einen eigenen Wert */
+    const own = k => (h.freeMode ? `<div style="margin-top:4px">${ownField(`data-covr="${n}" data-k="${k}" data-fkey="covr:${n}:${k}" value="${o[k] ?? ''}"`, v['calc_' + k] ?? v[k] ?? '–', `${k.toUpperCase()} ${n}`)}</div>` : '');
+    const cell = (k, label) => (v[k] == null ? '<span title="keine Parade möglich">–</span>' : roll(n, k, v[k], label));
+    return `<tr><td class="pg-table__text">${n}${c.ext ? '<sup title="aus einem Erweiterungsband">*</sup>' : ''}${overMax(h, v.ktw, max)}</td>
       ${ranged ? '' : `<td class="hb-hide-sm">${lead.join('/')}</td>`}<td class="hb-hide-sm">${f}</td>
-      <td>${stepper('combat.' + n, v.ktw, { min: 6, max: 25, label: n, factor: f })}${nextCost(v.ktw, 25, f)}</td>
-      ${ranged ? `<td>${roll(n, 'fk', v.fk, 'Fernkampf')}</td>`
-        : `<td>${roll(n, 'at', v.at, 'Attacke')}</td><td>${v.pa == null ? '<span title="keine Parade möglich">–</span>' : roll(n, 'pa', v.pa, 'Parade')}</td>`}</tr>`;
+      <td>${stepper(h, 'combat.' + n, v.ktw, { label: n, factor: f })}${nextCost(h, v.ktw, 'combat', f)}</td>
+      ${ranged ? `<td>${cell('fk', 'Fernkampf')}${own('fk')}</td>`
+        : `<td>${cell('at', 'Attacke')}${own('at')}</td><td>${cell('pa', 'Parade')}${own('pa')}</td>`}</tr>`;
   };
   const melee = HB.COMBAT.filter(c => !c[3]).map(row).join('');
   const ranged = HB.COMBAT.filter(c => c[3]).map(row).join('');
@@ -283,7 +318,8 @@ HB.view_kampf = h => {
 /* ---------- Vorteile, Nachteile, SF ---------- */
 HB.view_vorteile = h => {
   const ap = HB.apBreakdown(h);
-  const block = (list, title, hint, limit) => {
+  const block = (list, title, hint, limitRule) => {
+    const limit = h.freeMode ? 0 : limitRule;
     const sum = h[list].reduce((s, x) => s + (+x.ap || 0), 0);
     return `<div class="pg-span-4">
       <h3 class="pg-table-title">${title}</h3>

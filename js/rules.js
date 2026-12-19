@@ -23,9 +23,18 @@ HB.rangeCost = (from, to, factor) => {
 /* Runden: x,5 wird aufgerundet (Beispiel im Regel-Wiki: GE 15 / 2 = 8) */
 HB.round = x => Math.round(x);
 
+/* ---------- Spezies (offiziell oder eigene im freien Modus) ---------- */
+HB.speciesOf = h => (h.species === HB.CUSTOM_SPECIES ? h.customSpecies : HB.SPECIES[h.species]) || HB.SPECIES.Mensch;
+
+/* Grenzen für Werte: im freien Modus 0–99 ohne Regelbezug */
+HB.limits = (h, kind) => (h.freeMode ? [0, 99] : { attrs: [8, 25], talents: [0, 25], combat: [6, 25], lepBought: [0, 50] }[kind]);
+
+/* Eigener Wert im freien Modus, sonst null */
+HB.override = (h, key) => (h.freeMode && h.overrides[key] != null ? h.overrides[key] : null);
+
 /* ---------- AP-Bilanz ---------- */
 HB.apBreakdown = h => {
-  const sp = HB.SPECIES[h.species] || HB.SPECIES.Mensch;
+  const sp = HB.speciesOf(h);
   const attrs = HB.ATTRS.reduce((s, a) => s + HB.rangeCost(8, h.attrs[a], 'E'), 0);
   const talents = Object.entries(h.talents).reduce((s, [n, fw]) => {
     const t = HB.TALENTS[n]; return s + (t ? HB.rangeCost(0, fw, t.factor) : 0);
@@ -47,9 +56,9 @@ HB.apBreakdown = h => {
 
 /* ---------- abgeleitete Werte ---------- */
 HB.derived = h => {
-  const a = h.attrs, sp = HB.SPECIES[h.species] || HB.SPECIES.Mensch;
+  const a = h.attrs, sp = HB.speciesOf(h);
   const lep = sp.le + 2 * a.KO + (h.lepBought || 0);
-  return [
+  const list = [
     { key: 'LeP', name: 'Lebensenergie', value: lep, formula: `${sp.le} (Spezies) + 2 × KO${h.lepBought ? ' + ' + h.lepBought + ' gekauft' : ''}` },
     { key: 'SK', name: 'Seelenkraft', value: sp.sk + HB.round((a.MU + a.KL + a.IN) / 6), formula: `${sp.sk} + (MU+KL+IN)/6` },
     { key: 'ZK', name: 'Zähigkeit', value: sp.zk + HB.round((a.KO + a.KO + a.KK) / 6), formula: `${sp.zk} + (KO+KO+KK)/6` },
@@ -58,8 +67,15 @@ HB.derived = h => {
     { key: 'GS', name: 'Geschwindigkeit', value: sp.gs, formula: 'Spezies' },
     { key: 'SchiP', name: 'Schicksalspunkte', value: 3, formula: 'Grundwert' }
   ];
+  /* Im freien Modus ersetzt ein eigener Wert den berechneten */
+  return list.map(d => {
+    const o = HB.override(h, d.key);
+    return o == null ? d : Object.assign({}, d, { computed: d.value, value: o, overridden: true });
+  });
 };
-HB.maxLep = h => HB.derived(h)[0].value;
+HB.derivedValue = (h, key) => HB.derived(h).find(d => d.key === key).value;
+HB.schipMax = h => HB.derivedValue(h, 'SchiP');
+HB.maxLep = h => HB.derivedValue(h, 'LeP');
 
 /* Eigenschaftsbonus: je volle 3 Punkte über 8 */
 HB.bonus = v => Math.max(0, Math.floor((v - 8) / 3));
@@ -67,15 +83,19 @@ HB.bonus = v => Math.max(0, Math.floor((v - 8) / 3));
 HB.combatValues = (h, name) => {
   const c = HB.COMBAT_MAP[name], ktw = h.combat[name] ?? 6, a = h.attrs;
   if (!c) return null;
-  if (c.ranged) return { ktw, at: null, pa: null, fk: ktw + HB.bonus(a.FF) };
-  /* Bei zwei Leiteigenschaften zählt die höhere */
-  const lead = Math.max(...c.lead.map(x => a[x]));
-  return {
-    ktw,
-    at: ktw + HB.bonus(a[c.at]),
-    pa: c.noParry ? null : Math.ceil(ktw / 2) + HB.bonus(lead),
-    fk: null
-  };
+  let v;
+  if (c.ranged) v = { ktw, at: null, pa: null, fk: ktw + HB.bonus(a.FF) };
+  else {
+    /* Bei zwei Leiteigenschaften zählt die höhere */
+    const lead = Math.max(...c.lead.map(x => a[x]));
+    v = { ktw, at: ktw + HB.bonus(a[c.at]), pa: c.noParry ? null : Math.ceil(ktw / 2) + HB.bonus(lead), fk: null };
+  }
+  /* Freier Modus: eigene AT/PA/FK-Werte, auch eine Parade, wo die Regeln keine vorsehen */
+  const o = h.freeMode && h.combatOverrides[name];
+  if (o) ['at', 'pa', 'fk'].forEach(k => {
+    if (o[k] != null && !(c.ranged && k !== 'fk') && !(!c.ranged && k === 'fk')) { v['calc_' + k] = v[k]; v[k] = o[k]; }
+  });
+  return v;
 };
 
 /* Höchstwerte: Fertigkeit max. höchste Probeneigenschaft + 2, Kampftechnik Leiteigenschaft + 2 */
