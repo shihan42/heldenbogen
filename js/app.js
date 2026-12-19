@@ -200,6 +200,7 @@ document.addEventListener('click', async e => {
       if (i >= 0) h[list].splice(i, 1);
       return commit();
     }
+    case 'pick-add': return pickAdd(b.dataset.list);
     case 'log-clear':
       if (await ask('Protokoll leeren?', `Alle ${h.log.length} Einträge von ${h.name} werden gelöscht.`, 'Leeren')) { h.log = []; commit(); }
       return;
@@ -232,6 +233,27 @@ document.addEventListener('click', async e => {
       return;
     case 'import-text': return doImport($('import-text').value);
   }
+});
+
+/* ---------- Auswahllisten ---------- */
+const pickAdd = list => {
+  const inp = $('pick-' + list); if (!inp) return;
+  const h = HB.hero(), name = inp.value.trim();
+  if (!name) { inp.focus(); return; }
+  const r = HB.catalogFind(list, name);
+  if (h[list].some(x => x.name.trim().toLowerCase() === (r ? r[0] : name).toLowerCase())) {
+    inp.select(); /* nächste Eingabe ersetzt den Text */
+    return toastMsg('Schon vorhanden', `„${r ? r[0] : name}“ steht bereits in der Liste.`, false);
+  }
+  h[list].push({ id: HB.uid(), name: r ? r[0] : name, ap: r && r[2] != null ? r[2] : 0, note: '' });
+  if (r && r[2] == null) toastMsg('AP bitte eintragen', `${r[0]}: ${r[4] || 'Kosten hängen von der Wahl ab.'}`, true);
+  else if (!r) toastMsg('Eigener Eintrag', `„${name}“ steht nicht in der Liste – AP bitte selbst eintragen.`, true);
+  inp.value = '';
+  commit();
+  const again = $('pick-' + list); if (again) again.focus();
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.pick) { e.preventDefault(); pickAdd(e.target.dataset.pick); }
 });
 
 /* ---------- Eingaben ---------- */

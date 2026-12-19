@@ -78,7 +78,7 @@ HB.sampleHero = () => HB.normalize({
   lepBought: 5,
   advantages: [{ name: 'Dunkelsicht I', ap: 10 }, { name: 'Zäher Hund', ap: 20 }],
   disadvantages: [{ name: 'Schlechte Eigenschaft (Goldgier)', ap: 5 }],
-  sf: [{ name: 'Wuchtschlag I', ap: 15 }, { name: 'Wuchtschlag II', ap: 20 }, { name: 'Belastungsgewöhnung I', ap: 25 }, { name: 'Fertigkeitsspezialisierung Lebensmittelbearbeitung (Brauen)', ap: 1 }],
+  sf: [{ name: 'Wuchtschlag I', ap: 15 }, { name: 'Wuchtschlag II', ap: 20 }, { name: 'Belastungsgewöhnung I', ap: 20 }, { name: 'Fertigkeitsspezialisierung Lebensmittelbearbeitung (Brauen)', ap: 1 }],
   weapons: [
     { name: 'Felsspalter', technique: 'Zweihandhiebwaffen', tp: '2W6+2', atMod: 0, paMod: -2, rw: 'mittel' },
     { name: 'Schwere Armbrust', technique: 'Armbrüste', tp: '2W6+6', rw: 'weit' },
