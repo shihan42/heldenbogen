@@ -1,5 +1,7 @@
 /* ==========================================================================
-   Heldenbogen – App-Layout auf Basis von pergament.css
+   Heldenbogen – nur App-spezifische Regeln.
+   Gerüst, Navigation, Tafeln, Stepper, Leisten, Toast und Dialog kommen aus
+   pergament.css (Design-System „Pergament“).
    ========================================================================== */
 :root { color-scheme: light; }
 * { box-sizing: border-box; min-width: 0; }
@@ -7,38 +9,14 @@ html, body { margin: 0; }
 body { overflow-x: clip; background: var(--leather-950); }
 [hidden] { display: none !important; }
 .hb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.scroll { overflow-x: auto; }
+.hb-view { max-width: 1160px; }
 
-/* Korrekturen am Design-System */
-.pg-seal { flex: none; }
+/* Erste Tabellenspalte ist in der App immer ein Name */
 .pg-table th:first-child { text-align: left; }
-.pg-prose .pg-banner__sub { text-align: left; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-/* ---------- Grundgerüst ---------- */
-.hb { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 100vh; }
-.hb-side {
-  position: sticky; top: 0; height: 100vh; overflow-y: auto;
-  display: flex; flex-direction: column; gap: var(--space-4);
-  padding: var(--space-4) 0 var(--space-5) var(--space-4);
-  background:
-    radial-gradient(ellipse at 30% 0%, rgba(138, 42, 30, 0.35), transparent 60%),
-    var(--pg-grain),
-    linear-gradient(180deg, var(--leather-900), var(--leather-950));
-  color: var(--cream);
-}
-.hb-main {
-  padding: var(--space-6) clamp(var(--space-4), 4vw, var(--space-7)) var(--space-7);
-  background-color: var(--parchment-100);
-  background-image: var(--pg-grain), var(--pg-clouds);
-  box-shadow: var(--shadow-burn);
-  color: var(--ink);
-  min-height: 100vh;
-}
-.hb-view { max-width: 1160px; }
-
-/* ---------- Seitenleiste ---------- */
+/* ---------- Seitenleiste: Heldenwahl und AP-Konto ---------- */
 .hb-switch { display: flex; gap: var(--space-2); padding-right: var(--space-4); }
 .hb-select-dark {
   flex: 1; min-height: 40px;
@@ -54,133 +32,56 @@ body { overflow-x: clip; background: var(--leather-950); }
   cursor: pointer;
 }
 .hb-icon-btn:hover { background: var(--blood-700); }
-.hb-side :focus-visible { outline: 2px solid var(--ochre-300); outline-offset: 2px; }
-.hb-hero { display: flex; gap: var(--space-3); align-items: center; padding-right: var(--space-4); }
-.hb-hero .pg-seal { width: 52px; height: 52px; font-size: 22px; }
-.hb-hero b { display: block; font-family: var(--font-display); font-size: 16px; line-height: 21px; font-weight: 600; }
-.hb-hero div span { font-size: 14px; line-height: 20px; color: #d8c7a6; font-style: italic; }
-.hb-nav { display: flex; flex-direction: column; gap: 2px; }
-.hb-nav a {
-  display: flex; align-items: center; gap: var(--space-3);
-  min-height: 42px; padding: var(--space-2) var(--space-4);
-  font: 600 14px/1 var(--font-display); letter-spacing: .06em;
-  color: var(--cream); text-decoration: none;
-  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
-}
-.hb-nav a:hover { background: rgba(246, 236, 214, 0.08); }
-.hb-nav a[aria-current="page"] { background-color: var(--parchment-100); background-image: var(--pg-grain); color: var(--ink); }
-.hb-nav svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.hb-nav .hb-count { margin-left: auto; font: 13px var(--font-serif); opacity: .8; }
-.hb-ap { margin-top: auto; padding-right: var(--space-4); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.hb-ap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
 .hb-ap div { display: flex; flex-direction: column; }
 .hb-ap small { font: 600 11px var(--font-display); letter-spacing: .08em; color: #d8c7a6; }
 .hb-ap b { font-size: 20px; line-height: 26px; font-variant-numeric: tabular-nums lining-nums; }
 .hb-ap .neg { color: #ff9f8c; }
+.hb-ap .off { color: #d8c7a6; }
 
 @media (max-width: 860px) {
-  .hb { grid-template-columns: minmax(0, 1fr); }
-  .hb-side { position: sticky; z-index: 5; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4) 0; }
   .hb-switch { order: 2; flex: 1 1 200px; padding: 0; }
-  .hb-hero { order: 1; padding: 0; }
-  .hb-hero .pg-seal { width: 40px; height: 40px; font-size: 17px; }
-  .hb-nav { order: 3; flex-direction: row; overflow-x: auto; width: calc(100% + 2 * var(--space-4)); margin: 0 calc(-1 * var(--space-4)); padding: 0 var(--space-4); }
-  .hb-nav a { flex: none; border-radius: var(--radius-sm) var(--radius-sm) 0 0; padding: var(--space-2) var(--space-3); }
-  .hb-nav .hb-count { display: none; }
+  .pg-sidebar__hero { order: 1; }
   .hb-ap { display: none; }
-  .hb-main { padding: var(--space-5) var(--space-4) var(--space-7); }
 }
 
-/* ---------- Bausteine ---------- */
-.hb-dash { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-5); }
-.hb-dash > * { grid-column: span 12; }
-@media (min-width: 1040px) {
-  .hb-span8 { grid-column: span 8 !important; }
-  .hb-span4 { grid-column: span 4 !important; }
-  .hb-span6 { grid-column: span 6 !important; }
-}
-.hb-panel { background: var(--parchment-50); border: 1px solid var(--parchment-300); padding: var(--space-4) var(--space-5); }
-.hb-panel > h3:first-child { margin-top: 0; }
+/* ---------- kleine Helfer ---------- */
 .hb-row { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; margin-top: var(--space-3); }
-.hb-row--end { justify-content: flex-end; }
 .hb-row .pg-field { margin: 0; }
 .hb-tags { display: flex; gap: 8px; flex-wrap: wrap; }
 .hb-empty { color: var(--ink-muted); font-style: italic; }
 .hb-muted { color: var(--ink-muted); }
 .hb-warn { color: var(--danger-600); font-weight: 700; }
+.hb-group { margin-top: var(--space-5); }
 .ok { color: var(--moss-600); font-weight: 700; }
 .no { color: var(--danger-600); font-weight: 700; }
-.pg-btn--sm { min-height: 34px; padding: 4px 10px; font-size: 12px; }
 .pg-input, .pg-select { width: 100%; font-size: 16px; }
 .pg-table .pg-input, .pg-table .pg-select { padding: 4px 8px; font-size: 16px; min-height: 36px; }
-.pg-table td.hb-left { text-align: left; font-weight: 400; }
 .pg-table td.hb-num { width: 90px; }
-.pg-table tfoot td { border-bottom: 0; }
-.hb-group { margin-top: var(--space-5); }
+@media (max-width: 600px) { .hb-hide-sm { display: none; } }
 
-/* Eigenschaftskacheln */
+/* ---------- Eigenschaftskacheln ---------- */
 .pg-stats.hb-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 button.pg-stat { cursor: pointer; font: inherit; color: inherit; transition: box-shadow 120ms ease, background-color 120ms ease; }
 button.pg-stat:hover { background: var(--parchment-200); box-shadow: var(--shadow-lift); }
 .pg-stat:focus-visible { outline: 2px solid var(--ochre-700); outline-offset: 2px; }
 .pg-stat small { font-size: 13px; color: var(--ink-muted); }
 @media (max-width: 600px) { .pg-stat small { display: none; } }
-
-/* Stepper */
-.hb-step { display: inline-flex; align-items: center; gap: 4px; }
-.hb-step button {
-  width: 32px; height: 32px; padding: 0;
-  font: 700 18px/1 var(--font-serif); color: var(--ink-strong);
-  background: var(--parchment-200); border: 1px solid var(--ochre-500); border-radius: var(--radius-sm);
-  cursor: pointer;
-}
-.hb-step button:hover:not(:disabled) { background: var(--ochre-300); }
-.hb-step button:disabled { opacity: .35; cursor: not-allowed; }
-.hb-step button:focus-visible { outline: 2px solid var(--ochre-700); outline-offset: 1px; }
-.hb-step output { min-width: 2.2em; text-align: center; font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
-.hb-cost { display: block; font-size: 12px; line-height: 16px; color: var(--ink-muted); font-weight: 400; }
+.hb-attrs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-3); }
 .hb-attr { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: var(--space-3) var(--space-2); background: var(--parchment-50); border: 1px solid var(--parchment-300); border-top: 3px solid var(--rose-400); }
 .hb-attr .pg-stat__value { cursor: pointer; background: none; border: 0; padding: 0 6px; color: var(--ink); min-width: 2em; border-radius: var(--radius-sm); }
 .hb-attr .pg-stat__value:hover { background: var(--parchment-200); }
 .hb-attr .pg-stat__value:focus-visible { outline: 2px solid var(--ochre-700); }
 .hb-attr small { font-size: 13px; }
-.hb-attrs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-3); }
 
-/* LeP-Leiste */
-.hb-meter { height: 14px; background: var(--parchment-200); border: 1px solid var(--parchment-burn); }
-.hb-meter i { display: block; height: 100%; background: linear-gradient(180deg, #a8392a, var(--blood-700)); transition: width 200ms ease; }
+/* ---------- Übersicht ---------- */
 .hb-big { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-2); }
 .hb-big b { font-size: 44px; line-height: 48px; font-variant-numeric: tabular-nums lining-nums; }
 .hb-sp { display: flex; gap: var(--space-4); align-items: center; }
 .hb-sp div { display: flex; flex-direction: column; align-items: flex-start; }
-
-/* AP-Balken */
-.hb-bars { display: grid; gap: 6px; }
-.hb-bar { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 4em; gap: var(--space-2); align-items: center; font-size: 15px; }
-.hb-bar span:last-child { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
-.hb-bar i { display: block; height: 10px; background: var(--rose-400); }
-.hb-bar i.neg { background: var(--moss-600); }
-
-/* Liste mit Würfen */
 .hb-log { list-style: none; margin: 0 0 var(--space-2); padding: 0; font-size: 15px; line-height: 22px; }
 .hb-log li { padding: 6px 0; border-bottom: 1px solid var(--parchment-300); display: flex; justify-content: space-between; gap: 8px; }
 
+/* ---------- Notizen ---------- */
 .pg-textarea { width: 100%; resize: vertical; font-size: 16px; }
 #notes { min-height: 360px; font-size: 17px; line-height: 26px; }
-
-/* Toast */
-.hb-toast { position: fixed; right: var(--space-5); bottom: var(--space-5); z-index: 20; width: min(340px, calc(100vw - 2 * var(--space-4))); margin: 0; animation: hb-in 180ms ease-out; }
-.hb-toast .hb-dice { display: flex; gap: 8px; margin: var(--space-2) 0; flex-wrap: wrap; }
-.hb-toast .hb-x { position: absolute; top: 10px; right: 10px; min-height: 36px; min-width: 36px; padding: 0; font-size: 18px; }
-@keyframes hb-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@media (max-width: 600px) { .hb-toast { right: var(--space-4); bottom: var(--space-4); } }
-
-/* Dialog */
-.hb-dialog { border: 0; padding: 0; background: transparent; width: min(440px, calc(100vw - 32px)); }
-.hb-dialog::backdrop { background: rgba(34, 16, 14, 0.6); }
-.hb-dialog .pg-box { margin: 0; }
-
-@media (max-width: 600px) {
-  .pg-table th, .pg-table td { padding-inline: var(--space-2); }
-  .hb-hide-sm { display: none; }
-  .hb-bar { grid-template-columns: 7.5em minmax(0, 1fr) 3.5em; font-size: 14px; }
-}

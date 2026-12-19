@@ -69,10 +69,10 @@ const step = (path, d) => {
 let toastTimer;
 const toastMsg = (title, text, ok, dice = []) => {
   const t = $('toast');
-  t.className = 'pg-box hb-toast ' + (ok ? 'pg-box--success' : 'pg-box--danger');
-  t.innerHTML = `<button class="pg-btn pg-btn--ghost hb-x" data-act="toast-x" aria-label="Schließen">×</button>
+  t.className = 'pg-box pg-toast ' + (ok ? 'pg-box--success' : 'pg-box--danger');
+  t.innerHTML = `<button class="pg-btn pg-btn--ghost pg-toast__close" data-act="toast-x" aria-label="Schließen">×</button>
     <h3 class="pg-box__title">${HB.esc(title)}</h3>
-    ${dice.length ? `<div class="hb-dice">${dice.map(d => `<span class="pg-seal ${ok ? 'pg-seal--success' : ''}">${d}</span>`).join('')}</div>` : ''}
+    ${dice.length ? `<div class="pg-toast__row">${dice.map(d => `<span class="pg-seal ${ok ? 'pg-seal--success' : ''}">${d}</span>`).join('')}</div>` : ''}
     <p style="margin:0">${HB.esc(text)}</p>`;
   t.hidden = false;
   t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
