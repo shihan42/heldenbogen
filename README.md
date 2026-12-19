@@ -21,7 +21,7 @@ Zum Veröffentlichen genügt jeder statische Webspace. Dieses Repo wird über Gi
 
 - Mehrere Helden anlegen, wechseln, duplizieren, löschen
 - Stammdaten: Name, Beiname, Spezies, Kultur, Profession, AP-Konto (inkl. Umrechnung DSA4 → DSA5 im Verhältnis 10 : 1)
-- Eigenschaften, Talente (alle 59 aus dem Grundregelwerk), Kampftechniken und zugekaufte LeP steigern – die AP-Kosten werden automatisch nach der Kostentabelle berechnet
+- Eigenschaften, Talente (alle 59), Kampftechniken (alle 21, inkl. Erweiterungsbände) und zugekaufte LeP steigern – die AP-Kosten werden automatisch nach der Kostentabelle berechnet
 - Abgeleitete Werte (LeP, SK, ZK, AW, INI, GS) und AT/PA/FK werden aus den Eigenschaften berechnet
 - Vorteile, Nachteile und Sonderfertigkeiten mit eigenen AP-Kosten; Warnung über 80 AP
 - Waffen mit TP und Modifikatoren, Inventar mit Traglast
@@ -73,7 +73,11 @@ Texte aus Heldendaten immer durch `esc()` schicken.
 
 - Kostentabelle: `HB.stepCost` in `js/rules.js`
 - Talente/Steigerungsfaktoren/Proben: `HB.TALENT_GROUPS` in `js/data.js`
-- Spezies-Grundwerte: `HB.SPECIES` in `js/data.js` – die Werte für Ork, Goblin, Achaz und Halbork sind **geschätzt** (die AP-Kosten stammen aus der Konvertierungshilfe)
+- Spezies-Grundwerte: `HB.SPECIES` in `js/data.js`
+
+## Datenquelle
+
+Probe, Steigerungsfaktor, Gruppe und Belastung der Talente, Leiteigenschaft und Steigerungsfaktor der Kampftechniken sowie die Spezieswerte und Rechenformeln sind mit dem offiziellen [DSA Regel-Wiki](https://dsa.ulisses-regelwiki.de/) abgeglichen (Stand Dezember 2026). Das Repo enthält nur Zahlen und Kürzel, keine Regeltexte.
 
 ## Noch nicht enthalten
 

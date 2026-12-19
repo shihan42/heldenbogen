@@ -150,6 +150,7 @@ document.addEventListener('click', async e => {
       }
       const v = HB.combatValues(h, w.technique);
       const kind = v.fk != null ? 'fk' : b.dataset.k;
+      if (kind === 'pa' && v.pa == null) return toastMsg('Keine Parade', `Mit ${w.technique} ist keine Parade möglich.`, false);
       const target = (kind === 'pa' ? v.pa + w.paMod : (v.fk ?? v.at) + w.atMod);
       const r = HB.d20(), ok = r === 1 || (r !== 20 && r <= target);
       const label = { at: 'Attacke', pa: 'Parade', fk: 'Fernkampf' }[kind];

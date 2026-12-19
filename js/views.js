@@ -94,7 +94,7 @@ HB.view_uebersicht = h => {
       <h3 class="pg-h3">${main ? esc(main.name) : 'Kampfwerte'}</h3>
       <div class="pg-stats hb-4">
         ${mv ? (mv.fk != null ? `<div class="pg-stat"><span class="pg-stat__label">FK</span><span class="pg-stat__value">${mv.fk}</span></div>`
-          : `<div class="pg-stat"><span class="pg-stat__label">AT</span><span class="pg-stat__value">${mv.at + main.atMod}</span></div><div class="pg-stat"><span class="pg-stat__label">PA</span><span class="pg-stat__value">${mv.pa + main.paMod}</span></div>`) : ''}
+          : `<div class="pg-stat"><span class="pg-stat__label">AT</span><span class="pg-stat__value">${mv.at + main.atMod}</span></div><div class="pg-stat"><span class="pg-stat__label">PA</span><span class="pg-stat__value">${mv.pa == null ? '–' : mv.pa + main.paMod}</span></div>`) : ''}
         <div class="pg-stat"><span class="pg-stat__label">AW</span><span class="pg-stat__value">${d[3].value}</span></div>
         <div class="pg-stat"><span class="pg-stat__label">INI</span><span class="pg-stat__value">${d[4].value}</span></div>
       </div>
@@ -132,7 +132,7 @@ HB.view_held = h => {
       ${field('epithet', 'Beiname', 'autocomplete="off"')}
       <label class="pg-field"><span class="pg-field__label">Spezies</span>
         <select class="pg-select" id="f-species" data-field="species">${Object.entries(HB.SPECIES).map(([n, s]) => `<option value="${n}" ${n === h.species ? 'selected' : ''}>${n} (${s.ap} AP)</option>`).join('')}</select>
-        <span class="pg-field__hint">Kosten werden automatisch vom AP-Konto abgezogen.</span></label>
+        <span class="pg-field__hint">Eigenschaftsänderungen: ${esc(HB.SPECIES[h.species].mods)}. Sie verschieben nur die Höchstwerte bei der Erschaffung; die AP-Kosten werden automatisch abgezogen.</span></label>
       ${field('culture', 'Kultur', 'autocomplete="off"')}
       ${field('profession', 'Profession', 'autocomplete="off"')}
     </div>
@@ -201,11 +201,11 @@ HB.view_talente = h => {
     const rows = list.filter(([n]) => (!q || n.toLowerCase().includes(q)) && (!only || (h.talents[n] || 0) > 0));
     if (!rows.length) return '';
     return `<div class="hb-group"><h3 class="pg-table-title">${g}</h3><div class="scroll"><table class="pg-table">
-      <thead><tr><th>Talent</th><th class="hb-hide-sm">Probe</th><th class="hb-hide-sm">StF</th><th>FW</th><th></th></tr></thead>
-      <tbody>${rows.map(([n, p, f]) => {
+      <thead><tr><th>Talent</th><th class="hb-hide-sm">Probe</th><th class="hb-hide-sm">StF</th><th class="hb-hide-sm" title="Belastung wirkt sich aus">BE</th><th>FW</th><th></th></tr></thead>
+      <tbody>${rows.map(([n, p, f, be]) => {
         const fw = h.talents[n] || 0, max = HB.talentMax(h, n);
         return `<tr><td class="hb-left">${esc(n)}${fw > max ? ` <span class="hb-warn" title="Höchstwert ${max}">!</span>` : ''}</td>
-          <td class="hb-hide-sm">${p.join('/')}</td><td class="hb-hide-sm">${f}</td>
+          <td class="hb-hide-sm">${p.join('/')}</td><td class="hb-hide-sm">${f}</td><td class="hb-hide-sm">${be}</td>
           <td>${stepper('talents.' + n, fw, { min: 0, max: 25, label: n, factor: f })}${nextCost(fw, 25, f)}</td>
           <td><button class="pg-btn pg-btn--secondary pg-btn--sm" data-act="roll-tal" data-n="${esc(n)}" data-fkey="rt:${esc(n)}">Probe</button></td></tr>`;
       }).join('')}</tbody></table></div></div>`;
@@ -218,24 +218,27 @@ HB.view_talente = h => {
     ${modSelect('tal-mod')}
     <label class="pg-check" style="margin-top:22px"><input type="checkbox" id="tal-only" data-fkey="tal-only" ${only ? 'checked' : ''}> Nur gelernte (${total})</label>
   </div>
-  <p class="pg-small" style="margin:var(--space-2) 0 0">Ein <span class="hb-warn">!</span> markiert Werte über dem Höchstwert (höchste Probeneigenschaft + 2).</p>
+  <p class="pg-small" style="margin:var(--space-2) 0 0">Ein <span class="hb-warn">!</span> markiert Werte über dem Höchstwert (höchste Probeneigenschaft + 2). BE: ob Belastung die Probe erschwert (evtl = je nach Situation).</p>
   ${groups || '<p class="hb-empty">Kein Talent gefunden.</p>'}`;
 };
 
 /* ---------- Kampf ---------- */
 HB.view_kampf = h => {
-  const rows = HB.COMBAT.map(([n, lead, f, ranged]) => {
-    const v = HB.combatValues(h, n), max = HB.combatMax(h, n);
-    return `<tr><td class="hb-left">${n}${v.ktw > max ? ` <span class="hb-warn" title="Höchstwert ${max}">!</span>` : ''}</td>
-      <td class="hb-hide-sm">${lead.join('/')}</td><td class="hb-hide-sm">${f}</td>
+  const roll = (n, k, v, label) => `<button class="pg-btn pg-btn--secondary pg-btn--sm" data-act="roll-cb" data-n="${n}" data-k="${k}" aria-label="${label} ${n} würfeln">${v}</button>`;
+  const row = ([n, lead, f, ranged]) => {
+    const c = HB.COMBAT_MAP[n], v = HB.combatValues(h, n), max = HB.combatMax(h, n);
+    return `<tr><td class="hb-left">${n}${c.ext ? '<sup title="aus einem Erweiterungsband">*</sup>' : ''}${v.ktw > max ? ` <span class="hb-warn" title="Höchstwert ${max}">!</span>` : ''}</td>
+      ${ranged ? '' : `<td class="hb-hide-sm">${lead.join('/')}</td>`}<td class="hb-hide-sm">${f}</td>
       <td>${stepper('combat.' + n, v.ktw, { min: 6, max: 25, label: n, factor: f })}${nextCost(v.ktw, 25, f)}</td>
-      <td>${ranged ? '–' : `<button class="pg-btn pg-btn--secondary pg-btn--sm" data-act="roll-cb" data-n="${n}" data-k="at" aria-label="Attacke ${n} würfeln">${v.at}</button>`}</td>
-      <td>${ranged ? `<button class="pg-btn pg-btn--secondary pg-btn--sm" data-act="roll-cb" data-n="${n}" data-k="fk" aria-label="Fernkampf ${n} würfeln">${v.fk}</button>` : `<button class="pg-btn pg-btn--secondary pg-btn--sm" data-act="roll-cb" data-n="${n}" data-k="pa" aria-label="Parade ${n} würfeln">${v.pa}</button>`}</td></tr>`;
-  }).join('');
+      ${ranged ? `<td>${roll(n, 'fk', v.fk, 'Fernkampf')}</td>`
+        : `<td>${roll(n, 'at', v.at, 'Attacke')}</td><td>${v.pa == null ? '<span title="keine Parade möglich">–</span>' : roll(n, 'pa', v.pa, 'Parade')}</td>`}</tr>`;
+  };
+  const melee = HB.COMBAT.filter(c => !c[3]).map(row).join('');
+  const ranged = HB.COMBAT.filter(c => c[3]).map(row).join('');
   const weapons = h.weapons.map(w => {
     const v = HB.combatValues(h, w.technique);
     const at = v.fk != null ? v.fk + w.atMod : v.at + w.atMod;
-    const pa = v.fk != null ? '–' : v.pa + w.paMod;
+    const pa = v.pa == null ? '–' : v.pa + w.paMod;
     const inp = (k, val, extra = '') => `<input class="pg-input" data-list="weapons" data-id="${esc(w.id)}" data-key="${k}" data-fkey="w:${esc(w.id)}:${k}" value="${esc(val)}" ${extra}>`;
     return `<tr>
       <td class="hb-left" style="min-width:160px">${inp('name', w.name, 'aria-label="Waffenname"')}</td>
@@ -246,7 +249,7 @@ HB.view_kampf = h => {
       <td data-calc="wat:${esc(w.id)}">${at}</td><td data-calc="wpa:${esc(w.id)}">${pa}</td>
       <td style="white-space:nowrap">
         <button class="pg-btn pg-btn--secondary pg-btn--sm" data-act="roll-w" data-id="${esc(w.id)}" data-k="at">${v.fk != null ? 'FK' : 'AT'}</button>
-        ${v.fk == null ? `<button class="pg-btn pg-btn--secondary pg-btn--sm" data-act="roll-w" data-id="${esc(w.id)}" data-k="pa">PA</button>` : ''}
+        ${v.pa != null ? `<button class="pg-btn pg-btn--secondary pg-btn--sm" data-act="roll-w" data-id="${esc(w.id)}" data-k="pa">PA</button>` : ''}
         <button class="pg-btn pg-btn--primary pg-btn--sm" data-act="roll-w" data-id="${esc(w.id)}" data-k="tp">TP</button>
         <button class="pg-btn pg-btn--ghost pg-btn--sm" data-act="del-item" data-list="weapons" data-id="${esc(w.id)}" aria-label="Waffe entfernen">×</button>
       </td></tr>`;
@@ -258,12 +261,23 @@ HB.view_kampf = h => {
     <tbody>${weapons || '<tr><td colspan="8" class="hb-left hb-empty">Noch keine Waffe.</td></tr>'}</tbody>
   </table></div>
   <div class="hb-row"><button class="pg-btn pg-btn--secondary" data-act="add-item" data-list="weapons">Waffe hinzufügen</button></div>
-  <h3 class="pg-table-title hb-group">Kampftechniken</h3>
-  <div class="scroll"><table class="pg-table">
-    <thead><tr><th>Kampftechnik</th><th class="hb-hide-sm">Leiteig.</th><th class="hb-hide-sm">StF</th><th>KtW</th><th>AT</th><th>PA/FK</th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table></div>
-  <p class="pg-small">AT = KtW + 1 je 3 Punkte MU über 8. PA = KtW/2 + 1 je 3 Punkte Leiteigenschaft über 8. FK = KtW + 1 je 3 Punkte FF über 8. Auf einen Wert tippen zum Würfeln.</p>`;
+  <div class="hb-dash hb-group">
+    <div>
+      <h3 class="pg-table-title">Nahkampftechniken</h3>
+      <div class="scroll"><table class="pg-table">
+        <thead><tr><th>Kampftechnik</th><th class="hb-hide-sm">Leiteig.</th><th class="hb-hide-sm">StF</th><th>KtW</th><th>AT</th><th>PA</th></tr></thead>
+        <tbody>${melee}</tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3 class="pg-table-title">Fernkampftechniken</h3>
+      <div class="scroll"><table class="pg-table">
+        <thead><tr><th>Kampftechnik</th><th class="hb-hide-sm">StF</th><th>KtW</th><th>FK</th></tr></thead>
+        <tbody>${ranged}</tbody>
+      </table></div>
+    </div>
+  </div>
+  <p class="pg-small">AT = KtW + 1 je 3 volle Punkte MU über 8 (bei Peitschen FF). PA = KtW/2 aufgerundet + 1 je 3 volle Punkte der Leiteigenschaft über 8, bei zwei Leiteigenschaften zählt die höhere. FK = KtW + 1 je 3 volle Punkte FF über 8. Mit Ketten- und Peitschenwaffen ist keine Parade möglich. * aus einem Erweiterungsband. Auf einen Wert tippen zum Würfeln.</p>`;
 };
 
 /* ---------- Vorteile, Nachteile, SF ---------- */
