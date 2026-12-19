@@ -1,0 +1,42 @@
+# Legt für jeden gepushten Branch (außer main) automatisch einen Pull Request an.
+# Titel und Beschreibung kommen aus der ersten Commit-Nachricht des Branches.
+# Voraussetzung: Settings → Actions → General → Workflow permissions →
+#   "Read and write permissions" und "Allow GitHub Actions to create and approve pull requests"
+name: Pull Request anlegen
+
+on:
+  push:
+    branches-ignore:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: auto-pr-${{ github.ref_name }}
+
+jobs:
+  open-pr:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pull Request anlegen, falls noch keiner offen ist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          open=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            echo "Für $BRANCH ist bereits PR #$open offen – nichts zu tun."
+            exit 0
+          fi
+          if [ "$(git rev-list --count origin/main..HEAD)" = "0" ]; then
+            echo "$BRANCH enthält keine neuen Commits gegenüber main."
+            exit 0
+          fi
+          gh pr create --base main --head "$BRANCH" --fill-first
