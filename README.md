@@ -90,3 +90,5 @@ Fan-Projekt, nicht offiziell. „Das Schwarze Auge“ ist eine Marke von Ulisses
 ## Arbeitsweise
 
 Änderungen entstehen in eigenen Branches. Beim Push legt der Workflow `.github/workflows/auto-pr.yml` automatisch einen Pull Request gegen `main` an; Titel und Beschreibung stammen aus der ersten Commit-Nachricht des Branches. Gemergt wird von Hand. Jeder Merge in `main` aktualisiert die GitHub-Pages-Seite.
+
+Baut ein Branch auf einem anderen auf, dessen PR noch offen ist, stellt der Workflow den neuen PR gegen diesen Branch (gestapelte PRs). Dann zuerst den unteren PR mergen und seinen Branch löschen – GitHub stellt den oberen PR daraufhin automatisch auf `main` um.
