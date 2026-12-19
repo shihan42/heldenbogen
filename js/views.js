@@ -360,7 +360,7 @@ HB.view_vorteile = h => {
   <div class="pg-grid">
     ${block('advantages', 'Vorteile', 'Höchstens 80 AP in Vorteile.', 80)}
     ${block('disadvantages', 'Nachteile', 'AP als positive Zahl eintragen – sie werden gutgeschrieben. Höchstens 80 AP.', 80)}
-    ${block('sf', 'Sonderfertigkeiten', 'Liste: allgemeine, Kampf-, Kampfstil- und Schicksalspunkte-SF aus dem DSA Regel-Wiki. Voraussetzungen werden angezeigt, aber nicht geprüft.', 0, 12)}
+    ${block('sf', 'Sonderfertigkeiten', 'Liste: profane, magische und karmale SF aus dem DSA Regel-Wiki; die Kategorie steht in den Vorschlägen. Voraussetzungen werden angezeigt, aber nicht geprüft.', 0, 12)}
   </div>
   <p class="pg-small" data-calc="free">Aktuell ${thou(ap.free)} AP frei.</p>`;
 };

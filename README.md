@@ -24,7 +24,7 @@ Zum Veröffentlichen genügt jeder statische Webspace. Dieses Repo wird über Gi
 - Eigenschaften, Talente (alle 59), Kampftechniken (alle 21, inkl. Erweiterungsbände) und zugekaufte LeP steigern – die AP-Kosten werden automatisch nach der Kostentabelle berechnet
 - Abgeleitete Werte (LeP, SK, ZK, AW, INI, GS) und AT/PA/FK werden aus den Eigenschaften berechnet
 - Vorteile, Nachteile und Sonderfertigkeiten mit eigenen AP-Kosten; Warnung über 80 AP
-- Auswahlliste mit rund 400 Sonderfertigkeiten aus dem Regel-Wiki (Name, Kategorie, AP je Stufe, Voraussetzungen)
+- Auswahlliste mit rund 1.370 Sonderfertigkeiten aus dem Regel-Wiki – profane, magische und karmale (Name, Kategorie, AP je Stufe, Voraussetzungen)
 - Waffen mit TP und Modifikatoren, Inventar mit Traglast
 - Proben würfeln: Eigenschaft (1W20), Talent (3W20 mit Qualitätsstufe), Attacke/Parade/Fernkampf, Schaden
 - Würfelprotokoll und Notizen pro Held
@@ -81,15 +81,24 @@ Texte aus Heldendaten immer durch `esc()` schicken.
 
 Probe, Steigerungsfaktor, Gruppe und Belastung der Talente, Leiteigenschaft und Steigerungsfaktor der Kampftechniken sowie die Spezieswerte und Rechenformeln sind mit dem offiziellen [DSA Regel-Wiki](https://dsa.ulisses-regelwiki.de/) abgeglichen (Stand Dezember 2026). Das Repo enthält nur Zahlen und Kürzel, keine Regeltexte.
 
-### Kataloge neu erzeugen
+### Daten aus dem Regel-Wiki exportieren
 
-`js/catalog-sf.js` wird aus einem lokalen Abruf des Regel-Wikis erzeugt:
+`tools/wiki_export.py` liest einen lokalen Abruf des [DSA Regel-Wikis](https://dsa.ulisses-regelwiki.de/) (ein Ordner mit HTML-Seiten) und ordnet jede Seite über ihre Brotkrumen-Navigation ein:
 
 ```bash
-python3 tools/build_sf_catalog.py export.json > js/catalog-sf.js
+python3 tools/wiki_export.py --raw D:/Projects/tool_dsa_scraper/data/raw
 ```
 
-`export.json` enthält pro Sonderfertigkeit `[Wiki-Kategorie, Titel, AP-Text, Voraussetzungen, Kampftechniken, Quelle]`. Übernommen werden nur Name, Kategorie, Kosten und Voraussetzungen.
+Ausgaben:
+
+| Ziel | Inhalt | im Repo? |
+|---|---|---|
+| `private/wiki/*.json` | Alle Seiten je Bereich (Sonderfertigkeiten, Vorteile, Waffen, Bestiarium …) mit Feldern, Tabellen, Quellen und vollständigem Text | **nein** – `private/` steht in `.gitignore` |
+| `js/catalog-*.js` | Kataloge für die App: Namen, Kategorien, AP-Kosten, Voraussetzungen | ja |
+
+Die Regeltexte gehören Ulisses Spiele und bleiben deshalb lokal. Optionen: `--private` und `--public` ändern die Zielordner, `--no-public` schreibt nur den privaten Export, `--files liste.txt` liest nur die genannten Dateien.
+
+Vor- und Nachteile kommen als `catalog-vorteile.js` / `catalog-nachteile.js` dazu, sobald der Abruf sie enthält; die App bindet sie dann in `index.html` ein.
 
 ## Noch nicht enthalten
 
