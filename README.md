@@ -1,5 +1,7 @@
 # Heldenbogen
 
+**Live:** https://shihan42.github.io/heldenbogen/
+
 Eine Webapp zum Verwalten von Helden nach den Regeln von DSA5, im Pergament-Stil. Ohne Framework und ohne Build-Schritt: reines HTML, CSS und JavaScript.
 
 ## Starten
@@ -13,7 +15,7 @@ python3 -m http.server 8000
 # dann http://localhost:8000 öffnen
 ```
 
-Zum Veröffentlichen genügt jeder statische Webspace (GitHub Pages, Netlify, eigener Server): den Ordner einfach hochladen.
+Zum Veröffentlichen genügt jeder statische Webspace. Dieses Repo wird über GitHub Pages direkt aus dem Branch `main` (Ordner `/`) ausgeliefert; `.nojekyll` sorgt dafür, dass die Dateien unverändert bleiben.
 
 ## Funktionen
 
