@@ -316,22 +316,43 @@ HB.view_kampf = h => {
 };
 
 /* ---------- Vorteile, Nachteile, SF ---------- */
+/* ---------- Auswahllisten aus dem Regel-Wiki ---------- */
+/* Katalogeintrag: [Name, Kategorie, AP (null = variabel), Voraussetzungen, Hinweis] */
+HB.catalogFind = (list, name) => {
+  const n = String(name || '').trim().toLowerCase();
+  return n ? (HB.CATALOG?.[list] || []).find(r => r[0].toLowerCase() === n) : undefined;
+};
+const picker = (list, label) => (HB.CATALOG?.[list] ? `<div class="hb-pick">
+    <label class="hb-sr" for="pick-${list}">${label} aus der Liste wählen</label>
+    <input class="pg-input" id="pick-${list}" list="dl-${list}" data-pick="${list}" data-fkey="pick-${list}" placeholder="${label} suchen – ${HB.CATALOG[list].length} Einträge …" autocomplete="off">
+    <button class="pg-btn pg-btn--secondary pg-btn--sm" data-act="pick-add" data-list="${list}">Übernehmen</button>
+    <datalist id="dl-${list}">${HB.CATALOG[list].map(r => `<option value="${esc(r[0])}">${esc(r[1])} · ${r[2] == null ? 'AP variabel' : r[2] + ' AP'}</option>`).join('')}</datalist>
+  </div>` : '');
+/* Infozeile unter einem Eintrag, wenn er in der Liste steht */
+const catalogInfo = (list, x) => {
+  const r = HB.catalogFind(list, x.name);
+  if (!r) return '';
+  const diff = r[2] != null && +x.ap !== r[2] ? ` · <span class="hb-warn">laut Liste ${r[2]} AP</span>` : '';
+  return `<span class="hb-req" data-calc="req:${esc(x.id)}">${esc(r[1])}${r[3] ? ` · Voraussetzung: ${esc(r[3])}` : ''}${r[4] ? ` · ${esc(r[4])}` : ''}${diff}</span>`;
+};
+
 HB.view_vorteile = h => {
   const ap = HB.apBreakdown(h);
-  const block = (list, title, hint, limitRule) => {
+  const block = (list, title, hint, limitRule, span = 6) => {
     const limit = h.freeMode ? 0 : limitRule;
     const sum = h[list].reduce((s, x) => s + (+x.ap || 0), 0);
-    return `<div class="pg-span-4">
+    return `<div class="pg-span-${span}">
       <h3 class="pg-table-title">${title}</h3>
+      ${picker(list, title)}
       <div class="pg-table-wrap"><table class="pg-table">
         <thead><tr><th>Name</th><th>AP</th><th></th></tr></thead>
         <tbody>${h[list].map(x => `<tr>
-          <td class="pg-table__text"><input class="pg-input" data-list="${list}" data-id="${esc(x.id)}" data-key="name" data-fkey="${list}:${esc(x.id)}:name" value="${esc(x.name)}" aria-label="Name"></td>
+          <td class="pg-table__text"><input class="pg-input" data-list="${list}" data-id="${esc(x.id)}" data-key="name" data-fkey="${list}:${esc(x.id)}:name" value="${esc(x.name)}" aria-label="Name">${catalogInfo(list, x)}</td>
           <td class="hb-num"><input class="pg-input" type="number" min="0" data-list="${list}" data-id="${esc(x.id)}" data-key="ap" data-fkey="${list}:${esc(x.id)}:ap" value="${x.ap}" aria-label="AP"></td>
           <td><button class="pg-btn pg-btn--ghost pg-btn--sm" data-act="del-item" data-list="${list}" data-id="${esc(x.id)}" aria-label="Entfernen">×</button></td></tr>`).join('') || `<tr><td colspan="3" class="pg-table__text hb-empty">Keine.</td></tr>`}</tbody>
         <tfoot><tr><td class="pg-table__text"><strong>Summe</strong></td><td data-calc="sum:${list}" class="${limit && sum > limit ? 'hb-warn' : ''}">${sum}</td><td></td></tr></tfoot>
       </table></div>
-      <div class="hb-row"><button class="pg-btn pg-btn--secondary pg-btn--sm" data-act="add-item" data-list="${list}">Hinzufügen</button></div>
+      <div class="hb-row"><button class="pg-btn pg-btn--ghost pg-btn--sm" data-act="add-item" data-list="${list}">Eigenen Eintrag hinzufügen</button></div>
       <p class="pg-small" data-calc="hint:${list}">${hint}${limit && sum > limit ? ` <span class="hb-warn">Über der Grenze von ${limit} AP.</span>` : ''}</p>
     </div>`;
   };
@@ -339,7 +360,7 @@ HB.view_vorteile = h => {
   <div class="pg-grid">
     ${block('advantages', 'Vorteile', 'Höchstens 80 AP in Vorteile.', 80)}
     ${block('disadvantages', 'Nachteile', 'AP als positive Zahl eintragen – sie werden gutgeschrieben. Höchstens 80 AP.', 80)}
-    ${block('sf', 'Sonderfertigkeiten', 'Voraussetzungen bitte selbst prüfen.', 0)}
+    ${block('sf', 'Sonderfertigkeiten', 'Liste: allgemeine, Kampf-, Kampfstil- und Schicksalspunkte-SF aus dem DSA Regel-Wiki. Voraussetzungen werden angezeigt, aber nicht geprüft.', 0, 12)}
   </div>
   <p class="pg-small" data-calc="free">Aktuell ${thou(ap.free)} AP frei.</p>`;
 };
