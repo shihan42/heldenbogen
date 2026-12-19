@@ -20,7 +20,8 @@ HB.rangeCost = (from, to, factor) => {
   return s;
 };
 
-HB.round = x => Math.round(x); /* kaufmännisch, für positive Werte ausreichend */
+/* Runden: x,5 wird aufgerundet (Beispiel im Regel-Wiki: GE 15 / 2 = 8) */
+HB.round = x => Math.round(x);
 
 /* ---------- AP-Bilanz ---------- */
 HB.apBreakdown = h => {
@@ -67,11 +68,12 @@ HB.combatValues = (h, name) => {
   const c = HB.COMBAT_MAP[name], ktw = h.combat[name] ?? 6, a = h.attrs;
   if (!c) return null;
   if (c.ranged) return { ktw, at: null, pa: null, fk: ktw + HB.bonus(a.FF) };
+  /* Bei zwei Leiteigenschaften zählt die höhere */
   const lead = Math.max(...c.lead.map(x => a[x]));
   return {
     ktw,
-    at: ktw + HB.bonus(a.MU),
-    pa: Math.ceil(ktw / 2) + HB.bonus(lead),
+    at: ktw + HB.bonus(a[c.at]),
+    pa: c.noParry ? null : Math.ceil(ktw / 2) + HB.bonus(lead),
     fk: null
   };
 };
@@ -110,6 +112,7 @@ HB.talentCheck = (h, n, mod = 0) => {
 
 HB.combatCheck = (h, n, kind) => {
   const v = HB.combatValues(h, n)[kind], r = HB.d20();
+  if (v == null) return { title: `${n}`, dice: [], ok: false, text: 'Mit dieser Kampftechnik ist das nicht möglich.' };
   const ok = r === 1 || (r !== 20 && r <= v);
   const label = { at: 'Attacke', pa: 'Parade', fk: 'Fernkampf' }[kind];
   const text = r === 1 ? 'Eine 1 – möglicher kritischer Treffer.' : r === 20 ? 'Eine 20 – möglicher Patzer.'
