@@ -5,3 +5,7 @@ node_modules/
 
 # Export mit Regeltexten aus dem DSA Regel-Wiki (tools/wiki_export.py) – nur lokal
 private/
+
+# Python-Cache
+__pycache__/
+*.pyc
