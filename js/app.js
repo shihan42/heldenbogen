@@ -48,20 +48,34 @@ const persist = (delay = 0) => {
 };
 const commit = () => { persist(); render(); };
 
+/* Neu rendern, ohne einen laufenden Klick zu verschlucken: Ist gerade eine
+   Maus/ein Finger gedrückt (z.B. Fokuswechsel von einem Feld auf einen Knopf),
+   wird erst nach dem Klick gerendert. Bei Tastatur erst nach dem Fokuswechsel. */
+let pointerDown = false, renderPending = false;
+addEventListener('pointerdown', () => { pointerDown = true; }, true);
+addEventListener('pointerup', () => {
+  pointerDown = false;
+  if (renderPending) { renderPending = false; setTimeout(render, 0); }
+}, true);
+/* setTimeout: erst nachdem der Fokus (z.B. per Tab) im nächsten Feld angekommen ist */
+const renderSoon = () => { if (pointerDown) renderPending = true; else setTimeout(render, 0); };
+
 /* ---------- Werte setzen ---------- */
-const LIMITS = { attrs: [8, 25], talents: [0, 25], combat: [6, 25], lepBought: [0, 50] };
 const getPath = (h, path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), h);
 const setPath = (h, path, val) => {
   const keys = path.split('.'); const last = keys.pop();
   const obj = keys.reduce((o, k) => o[k], h); obj[last] = val;
 };
-const step = (path, d) => {
-  const h = HB.hero(), [lo, hi] = LIMITS[path.split('.')[0]];
-  const cur = +(getPath(h, path) ?? lo);
-  const next = Math.min(hi, Math.max(lo, cur + d));
+const setValue = (path, raw) => {
+  const h = HB.hero(), [lo, hi] = HB.limits(h, path.split('.')[0]);
+  const next = Math.min(hi, Math.max(lo, Math.round(raw)));
   if (path.startsWith('talents.') && next === 0) delete h.talents[path.slice(8)];
   else setPath(h, path, next);
-  if (path === 'lepBought' || path === 'attrs.KO') h.lepCurrent = h.lepCurrent == null ? null : Math.min(h.lepCurrent, HB.maxLep(h));
+  if (h.lepCurrent != null) h.lepCurrent = Math.min(h.lepCurrent, HB.maxLep(h));
+};
+const step = (path, d) => {
+  const h = HB.hero(), lo = HB.limits(h, path.split('.')[0])[0];
+  setValue(path, +(getPath(h, path) ?? lo) + d);
   commit();
 };
 
@@ -162,7 +176,7 @@ document.addEventListener('click', async e => {
       return commit();
     }
     case 'schip-use': h.schip = Math.max(0, h.schip - 1); return commit();
-    case 'schip-reset': h.schip = 3; return commit();
+    case 'schip-reset': h.schip = HB.schipMax(h); return commit();
     case 'toast-x': $('toast').hidden = true; return;
     case 'set-ap': h.apTotal = +b.dataset.ap; return commit();
     case 'convert': {
@@ -233,6 +247,32 @@ document.addEventListener('input', e => {
     if (k === 'name' || k === 'apTotal' || k === 'profession') HB.renderSide(h, currentView());
     return;
   }
+  /* Freier Modus: Wert direkt im Stepper eingetippt */
+  if (t.dataset.path && t.tagName === 'INPUT') {
+    if (t.value === '' || !Number.isFinite(+t.value)) return;
+    setValue(t.dataset.path, +t.value);
+    persist(400); return refreshComputed();
+  }
+  /* Freier Modus: eigene abgeleitete Werte und Kampfwerte; leer = berechnet */
+  const num = v => (v === '' || !Number.isFinite(+v) ? null : Math.round(+v));
+  if (t.dataset.ovr) {
+    const v = num(t.value);
+    if (v == null) delete h.overrides[t.dataset.ovr]; else h.overrides[t.dataset.ovr] = v;
+    if (h.lepCurrent != null) h.lepCurrent = Math.min(h.lepCurrent, HB.maxLep(h));
+    persist(400); return refreshComputed();
+  }
+  if (t.dataset.covr) {
+    const o = h.combatOverrides[t.dataset.covr] = h.combatOverrides[t.dataset.covr] || {};
+    const v = num(t.value);
+    if (v == null) delete o[t.dataset.k]; else o[t.dataset.k] = v;
+    if (!Object.keys(o).length) delete h.combatOverrides[t.dataset.covr];
+    persist(400); return refreshComputed();
+  }
+  if (t.dataset.cs) {
+    const k = t.dataset.cs;
+    h.customSpecies[k] = k === 'name' ? t.value.slice(0, 40) : (num(t.value) ?? 0);
+    persist(400); return refreshComputed();
+  }
   if (t.dataset.list && t.tagName !== 'SELECT') {
     const item = h[t.dataset.list].find(x => x.id === t.dataset.id); if (!item) return;
     const k = t.dataset.key;
@@ -252,6 +292,9 @@ document.addEventListener('change', e => {
     return;
   }
   if (t.dataset.field === 'species') { h.species = t.value; return commit(); }
+  if (t.id === 'f-freeMode') { h.freeMode = t.checked; return commit(); }
+  /* Nach dem Verlassen eines Feldes alles neu zeichnen (Grenzen, Kosten, Knöpfe) */
+  if ((t.dataset.path && t.tagName === 'INPUT') || t.dataset.ovr || t.dataset.covr || t.dataset.cs) { persist(); return renderSoon(); }
   if (t.dataset.list && t.tagName === 'SELECT') {
     const item = h[t.dataset.list].find(x => x.id === t.dataset.id);
     if (item) { item[t.dataset.key] = t.value; commit(); }

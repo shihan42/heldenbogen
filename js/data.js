@@ -26,6 +26,9 @@ HB.SPECIES = {
   Nachtalb:  { ap: 18, le: 2, sk: -4, zk: -6, gs: 8, mods: 'IN und GE +1; KL oder KK –2' }
 };
 
+/* Platzhalter für eine selbst definierte Spezies (nur im freien Modus wählbar) */
+HB.CUSTOM_SPECIES = 'Eigene';
+
 /* Talente: [Name, Probe, Steigerungsfaktor, Belastung (ja/nein/evtl)] nach Gruppen
    Quelle: DSA Regel-Wiki, Talentseiten */
 HB.TALENT_GROUPS = [

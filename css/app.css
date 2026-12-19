@@ -45,6 +45,13 @@ body { overflow-x: clip; background: var(--leather-950); }
   .hb-ap { display: none; }
 }
 
+/* ---------- Freier Modus ---------- */
+.hb-free { margin-top: 4px; font-size: 12px; line-height: 16px; background: var(--ochre-300); border-color: var(--ochre-500); color: var(--ink-strong); }
+.pg-table .hb-own, .hb-own { width: 5.5em; min-height: 32px; padding: 2px 6px; font-size: 15px; text-align: center; }
+.hb-own::placeholder { font-style: normal; color: var(--ink-muted); }
+.hb-cs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); }
+.hb-cs .pg-field { margin-bottom: var(--space-2); }
+
 /* ---------- kleine Helfer ---------- */
 .hb-row { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; margin-top: var(--space-3); }
 .hb-row .pg-field { margin: 0; }

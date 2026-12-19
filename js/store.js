@@ -18,6 +18,10 @@ HB.blankHero = (name = 'Neuer Held') => ({
   talents: {},
   combat: Object.fromEntries(HB.COMBAT.map(([n]) => [n, 6])),
   lepBought: 0, lepCurrent: null, schip: 3,
+  freeMode: false,
+  overrides: {},          /* eigene abgeleitete Werte im freien Modus: { LeP: 50, … } */
+  combatOverrides: {},    /* eigene AT/PA/FK je Kampftechnik: { Raufen: { at: 12 } } */
+  customSpecies: { name: 'Eigene Spezies', ap: 0, le: 5, sk: -5, zk: -5, gs: 8 },
   advantages: [], disadvantages: [], sf: [],
   weapons: [], inventory: [],
   notes: '', log: [],
@@ -30,15 +34,26 @@ HB.normalize = raw => {
   h.id = typeof h.id === 'string' && h.id ? h.id : HB.uid();
   h.name = String(h.name || 'Unbenannt').slice(0, 80);
   ['epithet', 'culture', 'profession', 'notes'].forEach(k => { h[k] = String(h[k] ?? ''); });
-  if (!HB.SPECIES[h.species]) h.species = 'Mensch';
+  if (!HB.SPECIES[h.species] && h.species !== HB.CUSTOM_SPECIES) h.species = 'Mensch';
+  h.freeMode = !!h.freeMode;
+  const numOrNull = v => (v === null || v === '' || v === undefined || !Number.isFinite(+v) ? null : Math.round(+v));
+  h.overrides = Object.fromEntries(['LeP', 'SK', 'ZK', 'AW', 'INI', 'GS', 'SchiP']
+    .map(k => [k, numOrNull(raw?.overrides?.[k])]).filter(([, v]) => v !== null));
+  h.combatOverrides = Object.fromEntries(Object.entries(raw?.combatOverrides || {})
+    .filter(([n, o]) => HB.COMBAT_MAP[n] && o && typeof o === 'object')
+    .map(([n, o]) => [n, Object.fromEntries(['at', 'pa', 'fk'].map(k => [k, numOrNull(o[k])]).filter(([, v]) => v !== null))])
+    .filter(([, o]) => Object.keys(o).length));
+  const cs = raw?.customSpecies || {};
+  h.customSpecies = { name: String(cs.name || 'Eigene Spezies').slice(0, 40), ap: numOrNull(cs.ap) ?? 0, le: numOrNull(cs.le) ?? 5, sk: numOrNull(cs.sk) ?? -5, zk: numOrNull(cs.zk) ?? -5, gs: numOrNull(cs.gs) ?? 8 };
   h.apTotal = Math.max(0, +h.apTotal || 0);
-  h.attrs = Object.fromEntries(HB.ATTRS.map(a => [a, clamp(+(raw?.attrs?.[a]) || 8, 1, 25)]));
+  const n0 = (v, d) => (Number.isFinite(+v) && v !== null && v !== '' ? +v : d);
+  h.attrs = Object.fromEntries(HB.ATTRS.map(a => [a, clamp(n0(raw?.attrs?.[a], 8), 0, 99)]));
   h.talents = Object.fromEntries(Object.entries(h.talents || {})
-    .filter(([n]) => HB.TALENTS[n]).map(([n, v]) => [n, clamp(+v || 0, 0, 25)]));
-  h.combat = Object.fromEntries(HB.COMBAT.map(([n]) => [n, clamp(+(raw?.combat?.[n]) || 6, 6, 25)]));
-  h.lepBought = clamp(+h.lepBought || 0, 0, 50);
+    .filter(([n]) => HB.TALENTS[n]).map(([n, v]) => [n, clamp(n0(v, 0), 0, 99)]));
+  h.combat = Object.fromEntries(HB.COMBAT.map(([n]) => [n, clamp(n0(raw?.combat?.[n], 6), 0, 99)]));
+  h.lepBought = clamp(n0(h.lepBought, 0), 0, 99);
   h.lepCurrent = h.lepCurrent == null ? null : Math.max(0, +h.lepCurrent || 0);
-  h.schip = clamp(Number.isFinite(+h.schip) ? +h.schip : 3, 0, 9);
+  h.schip = clamp(Number.isFinite(+h.schip) ? +h.schip : 3, 0, 99);
   const list = (arr, map) => (Array.isArray(arr) ? arr : []).filter(x => x && typeof x === 'object').map(map);
   const named = x => ({ id: x.id || HB.uid(), name: String(x.name || ''), ap: +x.ap || 0, note: String(x.note || '') });
   h.advantages = list(h.advantages, named);
