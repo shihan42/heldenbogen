@@ -1,0 +1,481 @@
+/* ==========================================================================
+   Pergament — Stylesheet für Fantasy-Webapps im Stil gedruckter Rollenspiel-Spielhilfen
+   Eigenständig nutzbar: einfach einbinden. Alle Werte kommen aus den
+   CSS-Variablen unten (identisch mit tokens.json).
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400;1,700&display=swap");
+
+:root {
+  /* Farben */
+  --parchment-50: #fbf7ef;
+  --parchment-100: #f5eee2;
+  --parchment-200: #ece1cf;
+  --parchment-300: #d7cdbf;
+  --parchment-burn: #c4ad8c;
+  --ink: #46403f;
+  --ink-strong: #2b2220;
+  --ink-muted: #6b605a;
+  --ochre-300: #d2b385;
+  --ochre-500: #be9e70;
+  --ochre-700: #7a5c36;
+  --rose-400: #c99a8e;
+  --rose-100: #efe2da;
+  --blood-500: #8a2a1e;
+  --blood-700: #69322a;
+  --leather-900: #321211;
+  --leather-950: #22100e;
+  --cream: #f6ecd6;
+  --moss-600: #4f6b3a;
+  --danger-600: #9b2c22;
+
+  /* Schrift */
+  --font-display: "Cinzel", "Trajan Pro", "Gentium Book Plus", Georgia, serif;
+  --font-serif: "Gentium Book Plus", "Gentium Plus", "Gentium Basic", Georgia, "Times New Roman", serif;
+
+  /* Abstände */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+  --space-7: 64px;
+
+  /* Radien */
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-round: 9999px;
+
+  /* Schatten */
+  --shadow-page: 0 4px 24px rgba(34, 16, 14, 0.55);
+  --shadow-burn: inset 0 0 80px rgba(105, 50, 42, 0.28);
+  --shadow-lift: 0 2px 6px rgba(50, 18, 17, 0.25);
+
+  /* Texturen (nur hier, nicht in tokens.json) */
+  --pg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .2 0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --pg-clouds:
+    radial-gradient(ellipse 60% 40% at 15% 20%, rgba(190, 158, 112, 0.16), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 85% 70%, rgba(190, 158, 112, 0.14), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 60% 10%, rgba(201, 154, 142, 0.08), transparent 70%);
+
+  /* Gerissene Papierkanten */
+  --pg-torn-outer: polygon(0.0% 0.9px, 3.57% 5.9px, 7.14% 5.3px, 10.71% 1.8px, 14.29% 3.5px, 17.86% 3.1px, 21.43% 4.6px, 25.0% 5.5px, 28.57% 0.7px, 32.14% 0.2px, 35.71% 5.9px, 39.29% 3.0px, 42.86% 5.3px, 46.43% 0.0px, 50.0% 3.1px, 53.57% 5.1px, 57.14% 1.6px, 60.71% 6.6px, 64.29% 6.3px, 67.86% 0.2px, 71.43% 0.2px, 75.0% 3.8px, 78.57% 6.6px, 82.14% 2.7px, 85.71% 1.5px, 89.29% 3.0px, 92.86% 0.2px, 96.43% 1.6px, 100.0% 3.1px, calc(100% - 3.5px) 7.14%, calc(100% - 1.6px) 14.29%, calc(100% - 1.6px) 21.43%, calc(100% - 1.5px) 28.57%, calc(100% - 3.2px) 35.71%, calc(100% - 2.0px) 42.86%, calc(100% - 0.2px) 50.0%, calc(100% - 5.9px) 57.14%, calc(100% - 3.9px) 64.29%, calc(100% - 4.5px) 71.43%, calc(100% - 1.3px) 78.57%, calc(100% - 6.9px) 85.71%, calc(100% - 6.0px) 92.86%, 100.0% calc(100% - 0.8px), 96.43% calc(100% - 2.3px), 92.86% calc(100% - 5.1px), 89.29% calc(100% - 5.0px), 85.71% calc(100% - 6.6px), 82.14% calc(100% - 3.0px), 78.57% calc(100% - 5.8px), 75.0% calc(100% - 4.7px), 71.43% calc(100% - 2.1px), 67.86% calc(100% - 4.1px), 64.29% calc(100% - 6.2px), 60.71% calc(100% - 5.9px), 57.14% calc(100% - 3.5px), 53.57% calc(100% - 4.1px), 50.0% calc(100% - 0.2px), 46.43% calc(100% - 1.7px), 42.86% calc(100% - 5.6px), 39.29% calc(100% - 2.9px), 35.71% calc(100% - 1.2px), 32.14% calc(100% - 3.8px), 28.57% calc(100% - 4.9px), 25.0% calc(100% - 4.7px), 21.43% calc(100% - 2.6px), 17.86% calc(100% - 3.1px), 14.29% calc(100% - 3.6px), 10.71% calc(100% - 5.4px), 7.14% calc(100% - 3.6px), 3.57% calc(100% - 2.8px), 0.0% calc(100% - 3.4px), 0.2px 92.86%, 0.3px 85.71%, 4.9px 78.57%, 6.9px 71.43%, 4.2px 64.29%, 2.8px 57.14%, 1.2px 50.0%, 3.5px 42.86%, 6.9px 35.71%, 5.4px 28.57%, 3.8px 21.43%, 6.0px 14.29%, 1.6px 7.14%);
+  --pg-torn-inner: polygon(0.0% 4.8px, 3.57% 4.7px, 7.14% 0.3px, 10.71% 0.4px, 14.29% 4.2px, 17.86% 3.7px, 21.43% 3.3px, 25.0% 1.5px, 28.57% 3.0px, 32.14% 3.0px, 35.71% 2.9px, 39.29% 0.8px, 42.86% 2.2px, 46.43% 2.0px, 50.0% 3.6px, 53.57% 5.0px, 57.14% 4.7px, 60.71% 2.7px, 64.29% 2.2px, 67.86% 1.3px, 71.43% 0.2px, 75.0% 0.1px, 78.57% 2.3px, 82.14% 1.6px, 85.71% 1.9px, 89.29% 4.5px, 92.86% 2.6px, 96.43% 2.8px, 100.0% 1.2px, calc(100% - 0.1px) 7.14%, calc(100% - 1.6px) 14.29%, calc(100% - 0.7px) 21.43%, calc(100% - 2.6px) 28.57%, calc(100% - 5.0px) 35.71%, calc(100% - 3.4px) 42.86%, calc(100% - 0.9px) 50.0%, calc(100% - 4.5px) 57.14%, calc(100% - 4.0px) 64.29%, calc(100% - 3.7px) 71.43%, calc(100% - 4.5px) 78.57%, calc(100% - 3.8px) 85.71%, calc(100% - 3.9px) 92.86%, 100.0% calc(100% - 1.8px), 96.43% calc(100% - 4.9px), 92.86% calc(100% - 4.8px), 89.29% calc(100% - 0.8px), 85.71% calc(100% - 3.8px), 82.14% calc(100% - 3.6px), 78.57% calc(100% - 2.3px), 75.0% calc(100% - 2.7px), 71.43% calc(100% - 2.5px), 67.86% calc(100% - 4.6px), 64.29% calc(100% - 2.5px), 60.71% calc(100% - 4.2px), 57.14% calc(100% - 1.8px), 53.57% calc(100% - 4.4px), 50.0% calc(100% - 4.5px), 46.43% calc(100% - 2.3px), 42.86% calc(100% - 2.8px), 39.29% calc(100% - 4.6px), 35.71% calc(100% - 3.6px), 32.14% calc(100% - 2.4px), 28.57% calc(100% - 1.1px), 25.0% calc(100% - 1.6px), 21.43% calc(100% - 3.5px), 17.86% calc(100% - 0.8px), 14.29% calc(100% - 4.5px), 10.71% calc(100% - 1.3px), 7.14% calc(100% - 4.6px), 3.57% calc(100% - 1.5px), 0.0% calc(100% - 4.8px), 3.5px 92.86%, 2.5px 85.71%, 2.6px 78.57%, 3.3px 71.43%, 2.9px 64.29%, 1.6px 57.14%, 1.0px 50.0%, 2.6px 42.86%, 4.7px 35.71%, 3.1px 28.57%, 0.4px 21.43%, 4.1px 14.29%, 3.6px 7.14%);
+  --pg-torn-band: polygon(0.0% 1.4px, 2.5% 3.3px, 5.0% 2.2px, 7.5% 3.6px, 10.0% 3.8px, 12.5% 0.4px, 15.0% 0.1px, 17.5% 5.0px, 20.0% 1.6px, 22.5% 1.4px, 25.0% 6.0px, 27.5% 2.8px, 30.0% 5.0px, 32.5% 2.9px, 35.0% 3.8px, 37.5% 0.9px, 40.0% 3.8px, 42.5% 5.2px, 45.0% 3.1px, 47.5% 4.4px, 50.0% 4.0px, 52.5% 0.4px, 55.0% 4.5px, 57.5% 3.5px, 60.0% 1.8px, 62.5% 0.2px, 65.0% 5.2px, 67.5% 2.8px, 70.0% 4.3px, 72.5% 5.3px, 75.0% 4.3px, 77.5% 5.5px, 80.0% 2.4px, 82.5% 4.8px, 85.0% 2.7px, 87.5% 5.6px, 90.0% 5.3px, 92.5% 0.6px, 95.0% 0.8px, 97.5% 1.3px, 100.0% 5.8px, calc(100% - 2.6px) 25.0%, calc(100% - 3.8px) 50.0%, calc(100% - 1.8px) 75.0%, 100.0% calc(100% - 3.0px), 97.5% calc(100% - 2.3px), 95.0% calc(100% - 2.1px), 92.5% calc(100% - 3.5px), 90.0% calc(100% - 3.5px), 87.5% calc(100% - 5.4px), 85.0% calc(100% - 4.1px), 82.5% calc(100% - 5.6px), 80.0% calc(100% - 5.1px), 77.5% calc(100% - 5.9px), 75.0% calc(100% - 4.0px), 72.5% calc(100% - 1.0px), 70.0% calc(100% - 5.2px), 67.5% calc(100% - 5.8px), 65.0% calc(100% - 5.4px), 62.5% calc(100% - 3.4px), 60.0% calc(100% - 4.3px), 57.5% calc(100% - 1.3px), 55.0% calc(100% - 5.0px), 52.5% calc(100% - 3.4px), 50.0% calc(100% - 1.7px), 47.5% calc(100% - 0.4px), 45.0% calc(100% - 5.1px), 42.5% calc(100% - 5.9px), 40.0% calc(100% - 0.5px), 37.5% calc(100% - 4.8px), 35.0% calc(100% - 2.5px), 32.5% calc(100% - 0.9px), 30.0% calc(100% - 1.8px), 27.5% calc(100% - 4.6px), 25.0% calc(100% - 5.2px), 22.5% calc(100% - 0.3px), 20.0% calc(100% - 3.7px), 17.5% calc(100% - 0.3px), 15.0% calc(100% - 4.3px), 12.5% calc(100% - 2.0px), 10.0% calc(100% - 5.3px), 7.5% calc(100% - 5.9px), 5.0% calc(100% - 3.0px), 2.5% calc(100% - 6.0px), 0.0% calc(100% - 1.9px), 0.5px 75.0%, 3.6px 50.0%, 0.2px 25.0%);
+}
+
+/* --------------------------------------------------------------------------
+   Basis
+   -------------------------------------------------------------------------- */
+.pg-root,
+.pg-page {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 26px;
+  color: var(--ink);
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* App-Hülle: dunkles Leder außerhalb der Seite */
+.pg-app {
+  min-height: 100vh;
+  padding: var(--space-6) var(--space-5);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(105, 50, 42, 0.55), transparent 70%),
+    linear-gradient(180deg, var(--leather-900), var(--leather-950));
+  color: var(--cream);
+}
+
+/* Die Pergamentseite */
+.pg-page {
+  position: relative;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: var(--space-6) clamp(var(--space-5), 5vw, var(--space-7));
+  background-color: var(--parchment-100);
+  background-image: var(--pg-grain), var(--pg-clouds);
+  box-shadow: var(--shadow-burn), var(--shadow-page);
+  border-radius: var(--radius-none);
+}
+
+/* Zweispaltiger Satz wie im Druck */
+.pg-columns {
+  column-count: 2;
+  column-gap: var(--space-6);
+}
+.pg-columns > * { break-inside: avoid-column; }
+@media (max-width: 760px) { .pg-columns { column-count: 1; } }
+
+/* Lesetext */
+.pg-prose p,
+.pg-body {
+  margin: 0 0 var(--space-2);
+  text-align: justify;
+  hyphens: auto;
+  font-size: 17px;
+  line-height: 26px;
+}
+.pg-prose strong,
+.pg-strong { font-weight: 700; color: var(--ink); }
+
+.pg-prose a,
+.pg-link {
+  color: var(--blood-500);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.pg-prose a:hover,
+.pg-link:hover { color: var(--blood-700); text-decoration-thickness: 2px; }
+
+.pg-small { font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+
+/* --------------------------------------------------------------------------
+   Überschriften
+   -------------------------------------------------------------------------- */
+.pg-h1, .pg-prose h1 {
+  font-family: var(--font-serif);
+  font-size: 30px; line-height: 36px; font-weight: 400;
+  color: var(--ink);
+  margin: var(--space-5) 0 var(--space-2);
+}
+.pg-h2, .pg-prose h2 {
+  font-family: var(--font-serif);
+  font-size: 23px; line-height: 30px; font-weight: 400;
+  color: var(--ink);
+  margin: var(--space-5) 0 var(--space-2);
+}
+.pg-h3, .pg-prose h3 {
+  font-family: var(--font-serif);
+  font-size: 18px; line-height: 26px; font-weight: 700;
+  color: var(--ink);
+  margin: var(--space-4) 0 var(--space-1);
+}
+.pg-label {
+  font-family: var(--font-display);
+  font-size: 13px; line-height: 18px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Titelband — gerissener Ockerstreifen mit Kapitälchen-Titel
+   -------------------------------------------------------------------------- */
+.pg-banner {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  padding: var(--space-4) var(--space-6) var(--space-4) var(--space-5);
+  margin: 0 0 var(--space-5);
+}
+.pg-banner::before {
+  content: "";
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    var(--pg-grain),
+    radial-gradient(ellipse 70% 120% at 85% 50%, rgba(122, 92, 54, 0.45), transparent 70%),
+    linear-gradient(100deg, var(--ochre-300) 0%, #dcc297 45%, var(--ochre-500) 100%);
+  clip-path: var(--pg-torn-band);
+  filter: drop-shadow(0 2px 3px rgba(34, 16, 14, 0.4));
+}
+.pg-banner__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4.2vw, 44px);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--cream);
+  /* Dunkler Umriss + weicher Schlagschatten wie im Druck */
+  text-shadow:
+    -1px -1px 0 var(--ink-strong), 1px -1px 0 var(--ink-strong),
+    -1px 1px 0 var(--ink-strong), 1px 1px 0 var(--ink-strong),
+    0 2px 0 var(--ink-strong), 2px 3px 4px rgba(34, 16, 14, 0.6);
+}
+.pg-banner__sub {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--ink-strong);
+}
+
+/* --------------------------------------------------------------------------
+   Kasten — Infobox auf gerissenem Papier
+   -------------------------------------------------------------------------- */
+.pg-box {
+  position: relative;
+  isolation: isolate;
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  margin: var(--space-4) 0;
+  color: var(--ink);
+}
+.pg-box::before {            /* angebrannte Außenkante */
+  content: "";
+  position: absolute; inset: 0; z-index: -2;
+  background: var(--pg-grain), linear-gradient(135deg, var(--parchment-burn), #a98d68 50%, var(--parchment-burn));
+  clip-path: var(--pg-torn-outer);
+}
+.pg-box::after {             /* helle Papierfläche */
+  content: "";
+  position: absolute; inset: 5px; z-index: -1;
+  background-color: var(--parchment-50);
+  background-image: var(--pg-grain),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(196, 173, 140, 0.35) 100%);
+  clip-path: var(--pg-torn-inner);
+}
+.pg-box__title {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-serif);
+  font-size: 18px; line-height: 26px; font-weight: 700;
+  color: var(--ink);
+}
+.pg-box > p { margin: 0 0 var(--space-1); text-align: justify; hyphens: auto; }
+.pg-box > :last-child { margin-bottom: 0; }
+
+/* Varianten: Warnung/Fehler mit rötlich angebrannter Kante */
+.pg-box--danger::before {
+  background: var(--pg-grain), linear-gradient(135deg, #b9826f, var(--blood-700) 50%, #b9826f);
+}
+.pg-box--danger .pg-box__title { color: var(--danger-600); }
+.pg-box--success .pg-box__title { color: var(--moss-600); }
+
+/* --------------------------------------------------------------------------
+   Beispieltext
+   -------------------------------------------------------------------------- */
+.pg-example {
+  margin: var(--space-3) 0;
+  font-style: italic;
+  font-size: 16px; line-height: 24px;
+  text-align: justify; hyphens: auto;
+  color: var(--ink);
+}
+.pg-example > :first-child::before,
+.pg-example__lead { font-style: italic; }
+
+/* --------------------------------------------------------------------------
+   Tabelle — Rosé-Verlauf im Kopf, Haarlinien, fette Werte
+   -------------------------------------------------------------------------- */
+.pg-table-title {
+  font-family: var(--font-serif);
+  font-size: 18px; line-height: 26px; font-weight: 700;
+  margin: var(--space-4) 0 var(--space-2);
+}
+.pg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-serif);
+  font-size: 16px; line-height: 22px;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.pg-table thead tr {
+  background: linear-gradient(90deg, var(--rose-400) 0%, var(--rose-100) 100%);
+}
+.pg-table thead th {
+  padding: var(--space-1) var(--space-4);
+  background: transparent;
+  color: var(--ink-strong);
+  font-weight: 700;
+  text-align: center;
+}
+.pg-table td {
+  padding: var(--space-1) var(--space-4);
+  border-bottom: 1px solid var(--parchment-300);
+  font-weight: 700;
+  text-align: center;
+  color: var(--ink);
+}
+.pg-table td.pg-table__text { font-weight: 400; text-align: left; }
+.pg-table tbody tr:hover td { background: var(--parchment-200); }
+.pg-table tbody tr[aria-selected="true"] td { background: var(--rose-100); }
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+.pg-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 40px;
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-display);
+  font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 120ms ease, box-shadow 120ms ease, color 120ms ease;
+}
+.pg-btn--primary {
+  background: linear-gradient(180deg, var(--blood-500), var(--blood-700));
+  color: var(--cream);
+  border-color: var(--leather-900);
+  box-shadow: inset 0 1px 0 rgba(246, 236, 214, 0.25);
+}
+.pg-btn--primary:hover { background: var(--blood-700); box-shadow: var(--shadow-lift); }
+
+.pg-btn--secondary {
+  background: linear-gradient(180deg, #dcc297, var(--ochre-300));
+  color: var(--ink-strong);
+  border-color: var(--ochre-700);
+}
+.pg-btn--secondary:hover { background: var(--ochre-500); box-shadow: var(--shadow-lift); }
+
+.pg-btn--ghost {
+  background: transparent;
+  color: var(--blood-500);
+  border-color: transparent;
+}
+.pg-btn--ghost:hover { background: var(--parchment-200); }
+
+.pg-btn:disabled,
+.pg-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+/* Fokus überall gleich: Ockerring */
+.pg-btn:focus-visible,
+.pg-input:focus-visible,
+.pg-select:focus-visible,
+.pg-textarea:focus-visible,
+.pg-tab:focus-visible,
+.pg-link:focus-visible,
+.pg-check input:focus-visible {
+  outline: 2px solid var(--ochre-700);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Formulare
+   -------------------------------------------------------------------------- */
+.pg-field { display: flex; flex-direction: column; gap: var(--space-1); margin: 0 0 var(--space-4); }
+.pg-field__label {
+  font-family: var(--font-display);
+  font-size: 13px; line-height: 18px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink);
+}
+.pg-field__hint { font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+.pg-field__error { font-size: 14px; line-height: 20px; color: var(--danger-600); font-style: italic; }
+
+.pg-input, .pg-select, .pg-textarea {
+  font-family: var(--font-serif);
+  font-size: 17px; line-height: 24px;
+  color: var(--ink);
+  background: var(--parchment-50);
+  border: 1px solid var(--ochre-700);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  box-shadow: inset 0 1px 3px rgba(105, 50, 42, 0.15);
+}
+.pg-input::placeholder, .pg-textarea::placeholder { color: var(--ink-muted); font-style: italic; }
+.pg-input[aria-invalid="true"] { border-color: var(--danger-600); }
+.pg-select {
+  appearance: none;
+  padding-right: var(--space-6);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ochre-700) 50%),
+    linear-gradient(135deg, var(--ochre-700) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 55%, calc(100% - 12px) 55%;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+}
+
+.pg-check { display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+.pg-check input { width: 18px; height: 18px; accent-color: var(--blood-500); }
+
+/* --------------------------------------------------------------------------
+   Reiter (Tabs)
+   -------------------------------------------------------------------------- */
+.pg-tabs {
+  display: flex; gap: var(--space-1);
+  border-bottom: 1px solid var(--parchment-300);
+  margin: 0 0 var(--space-4);
+}
+.pg-tab {
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-display);
+  font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-muted);
+  background: none; border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+.pg-tab:hover { color: var(--ink); }
+.pg-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ochre-700); }
+
+/* --------------------------------------------------------------------------
+   Wertekachel — Eigenschaften (MU 14), abgeleitete Werte
+   -------------------------------------------------------------------------- */
+.pg-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: var(--space-3); }
+.pg-stat {
+  display: flex; flex-direction: column; align-items: center;
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  background: var(--parchment-50);
+  border: 1px solid var(--parchment-300);
+  border-top: 3px solid var(--rose-400);
+}
+.pg-stat__label {
+  font-family: var(--font-display);
+  font-size: 13px; font-weight: 600; letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+.pg-stat__value {
+  font-family: var(--font-serif);
+  font-size: 30px; line-height: 36px; font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* --------------------------------------------------------------------------
+   Siegel — Seitenzahl, Würfelergebnis, Zähler
+   -------------------------------------------------------------------------- */
+.pg-seal {
+  display: inline-grid; place-items: center;
+  width: 40px; height: 40px;
+  border-radius: var(--radius-round);
+  background: radial-gradient(circle at 35% 30%, #a8392a, var(--blood-500) 55%, var(--blood-700));
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 16px; font-weight: 700;
+  box-shadow: 0 1px 0 rgba(246, 236, 214, 0.3) inset, var(--shadow-lift);
+}
+.pg-seal--lg { width: 56px; height: 56px; font-size: 22px; }
+.pg-seal--success { background: radial-gradient(circle at 35% 30%, #67854f, var(--moss-600) 60%, #3b5229); }
+
+/* --------------------------------------------------------------------------
+   Badge — Kategorie, Merkmal, Steigerungsfaktor
+   -------------------------------------------------------------------------- */
+.pg-badge {
+  display: inline-flex; align-items: center;
+  padding: 1px var(--space-3);
+  border-radius: var(--radius-round);
+  font-family: var(--font-serif);
+  font-size: 14px; line-height: 20px; font-weight: 700;
+  background: var(--parchment-200);
+  color: var(--ink);
+  border: 1px solid var(--parchment-burn);
+}
+.pg-badge--accent { background: var(--rose-100); border-color: var(--rose-400); color: var(--ink-strong); }
+.pg-badge--danger { background: transparent; border-color: var(--danger-600); color: var(--danger-600); }
+.pg-badge--success { background: transparent; border-color: var(--moss-600); color: var(--moss-600); }
+
+/* --------------------------------------------------------------------------
+   Trenner — Haarlinie mit Raute
+   -------------------------------------------------------------------------- */
+.pg-divider {
+  display: flex; align-items: center; gap: var(--space-3);
+  margin: var(--space-5) 0;
+  color: var(--ochre-700);
+}
+.pg-divider::before,
+.pg-divider::after {
+  content: ""; flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--parchment-burn) 20%, var(--parchment-burn) 80%, transparent);
+}
+.pg-divider__mark {
+  width: 8px; height: 8px; transform: rotate(45deg);
+  background: var(--ochre-700);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-btn { transition: none; }
+}
