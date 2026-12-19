@@ -9,29 +9,29 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body class="pg-root">
-<div class="hb">
-  <aside class="hb-side" id="side">
+<div class="pg-shell">
+  <aside class="pg-sidebar" id="side">
     <div class="hb-switch">
       <label class="hb-sr" for="hero-select">Held wählen</label>
       <select id="hero-select" class="hb-select-dark"></select>
       <button class="hb-icon-btn" data-act="hero-new" title="Neuen Helden anlegen" aria-label="Neuen Helden anlegen">+</button>
     </div>
-    <div class="hb-hero" id="hero-card"></div>
-    <nav class="hb-nav" aria-label="Bereiche" id="nav"></nav>
-    <div class="hb-ap" id="ap-box"></div>
+    <div class="pg-sidebar__hero" id="hero-card"></div>
+    <nav class="pg-nav" aria-label="Bereiche" id="nav"></nav>
+    <div class="pg-sidebar__foot hb-ap" id="ap-box"></div>
   </aside>
-  <main class="hb-main pg-prose" id="main">
+  <main class="pg-main pg-prose" id="main">
     <p class="pg-small">Lade Heldenbogen …</p>
   </main>
 </div>
 
-<div class="pg-box hb-toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="pg-box pg-toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<dialog class="hb-dialog" id="dialog">
+<dialog class="pg-dialog" id="dialog">
   <form method="dialog" class="pg-box">
     <h3 class="pg-box__title" id="dialog-title"></h3>
     <p id="dialog-text"></p>
-    <div class="hb-row hb-row--end">
+    <div class="pg-dialog__actions">
       <button class="pg-btn pg-btn--ghost" value="cancel">Abbrechen</button>
       <button class="pg-btn pg-btn--primary" value="ok" id="dialog-ok">OK</button>
     </div>

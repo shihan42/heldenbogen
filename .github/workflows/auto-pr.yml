@@ -1,5 +1,6 @@
 # Legt für jeden gepushten Branch (außer main) automatisch einen Pull Request an.
-# Titel und Beschreibung kommen aus der ersten Commit-Nachricht des Branches.
+# Titel und Beschreibung kommen aus der ersten eigenen Commit-Nachricht des Branches.
+# Baut der Branch auf einem anderen offenen PR-Branch auf, wird der PR gegen diesen gestellt.
 # Voraussetzung: Settings → Actions → General → Workflow permissions →
 #   "Read and write permissions" und "Allow GitHub Actions to create and approve pull requests"
 name: Pull Request anlegen
@@ -35,8 +36,24 @@ jobs:
             echo "Für $BRANCH ist bereits PR #$open offen – nichts zu tun."
             exit 0
           fi
-          if [ "$(git rev-list --count origin/main..HEAD)" = "0" ]; then
-            echo "$BRANCH enthält keine neuen Commits gegenüber main."
+
+          # Gestapelte Branches: Baut dieser Branch auf einem anderen Branch auf,
+          # der selbst noch einen offenen PR hat, wird der PR gegen diesen Branch
+          # gestellt. So zeigt er nur die eigenen Änderungen. Nach dem Merge des
+          # unteren PRs dessen Branch löschen – GitHub stellt den oberen dann auf main um.
+          base=main
+          best=0
+          for b in $(gh pr list --state open --json headRefName --jq '.[].headRefName'); do
+            [ "$b" = "$BRANCH" ] && continue
+            git rev-parse -q --verify "origin/$b" >/dev/null || continue
+            git merge-base --is-ancestor "origin/$b" HEAD || continue
+            n=$(git rev-list --count "origin/main..origin/$b")
+            if [ "$n" -gt "$best" ]; then base="$b"; best="$n"; fi
+          done
+          echo "Basis-Branch: $base"
+
+          if [ "$(git rev-list --count "origin/$base..HEAD")" = "0" ]; then
+            echo "$BRANCH enthält keine neuen Commits gegenüber $base."
             exit 0
           fi
-          gh pr create --base main --head "$BRANCH" --fill-first
+          gh pr create --base "$base" --head "$BRANCH" --fill-first

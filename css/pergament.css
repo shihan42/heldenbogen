@@ -68,6 +68,11 @@
 /* --------------------------------------------------------------------------
    Basis
    -------------------------------------------------------------------------- */
+/* Feste Höhen (Buttons, Felder, Navigation) gelten inklusive Innenabstand */
+.pg-btn, .pg-input, .pg-select, .pg-textarea, .pg-tab,
+.pg-nav__item, .pg-stepper input, .pg-toast, .pg-dialog,
+.pg-panel, .pg-shell, .pg-sidebar, .pg-main { box-sizing: border-box; }
+
 .pg-root,
 .pg-page {
   font-family: var(--font-serif);
@@ -194,7 +199,9 @@
     -1px 1px 0 var(--ink-strong), 1px 1px 0 var(--ink-strong),
     0 2px 0 var(--ink-strong), 2px 3px 4px rgba(34, 16, 14, 0.6);
 }
-.pg-banner__sub {
+.pg-banner__sub,
+.pg-prose .pg-banner__sub {
+  text-align: left;
   margin: var(--space-1) 0 0;
   font-family: var(--font-serif);
   font-style: italic;
@@ -288,6 +295,13 @@
   color: var(--ink);
 }
 .pg-table td.pg-table__text { font-weight: 400; text-align: left; }
+.pg-table th.pg-table__text { text-align: left; }
+.pg-table tfoot td { border-bottom: 0; }
+/* Breite Tabellen auf schmalen Bildschirmen seitlich scrollen statt das Layout zu sprengen */
+.pg-table-wrap { overflow-x: auto; }
+@media (max-width: 600px) {
+  .pg-table th, .pg-table td { padding-inline: var(--space-2); }
+}
 .pg-table tbody tr:hover td { background: var(--parchment-200); }
 .pg-table tbody tr[aria-selected="true"] td { background: var(--rose-100); }
 
@@ -326,6 +340,8 @@
   border-color: transparent;
 }
 .pg-btn--ghost:hover { background: var(--parchment-200); }
+
+.pg-btn--sm { min-height: 34px; padding: 4px var(--space-3); font-size: 12px; }
 
 .pg-btn:disabled,
 .pg-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
@@ -430,6 +446,7 @@
    -------------------------------------------------------------------------- */
 .pg-seal {
   display: inline-grid; place-items: center;
+  flex: none; /* bleibt rund, auch in Flex-Zeilen */
   width: 40px; height: 40px;
   border-radius: var(--radius-round);
   background: radial-gradient(circle at 35% 30%, #a8392a, var(--blood-500) 55%, var(--blood-700));
@@ -476,6 +493,145 @@
   background: var(--ochre-700);
 }
 
+/* --------------------------------------------------------------------------
+   App-Gerüst — Lederleiste links, Pergament rechts
+   -------------------------------------------------------------------------- */
+.pg-shell { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 100vh; background: var(--leather-950); }
+.pg-sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: var(--space-4);
+  padding: var(--space-4) 0 var(--space-5) var(--space-4);
+  background:
+    radial-gradient(ellipse at 30% 0%, rgba(138, 42, 30, 0.35), transparent 60%),
+    var(--pg-grain),
+    linear-gradient(180deg, var(--leather-900), var(--leather-950));
+  color: var(--cream);
+  font-family: var(--font-serif);
+}
+.pg-sidebar :focus-visible { outline: 2px solid var(--ochre-300); outline-offset: 2px; }
+.pg-sidebar__hero { display: flex; gap: var(--space-3); align-items: center; padding-right: var(--space-4); }
+.pg-sidebar__hero .pg-seal { width: 52px; height: 52px; font-size: 22px; }
+.pg-sidebar__name { display: block; font-family: var(--font-display); font-size: 16px; line-height: 21px; font-weight: 600; }
+.pg-sidebar__meta { display: block; font-size: 14px; line-height: 20px; color: #d8c7a6; font-style: italic; }
+.pg-sidebar__foot { margin-top: auto; padding-right: var(--space-4); }
+.pg-main {
+  padding: var(--space-6) clamp(var(--space-4), 4vw, var(--space-7)) var(--space-7);
+  background-color: var(--parchment-100);
+  background-image: var(--pg-grain), var(--pg-clouds);
+  box-shadow: var(--shadow-burn);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* Navigation in der Lederleiste: der aktive Eintrag ist ein Pergament-Lesezeichen */
+.pg-nav { display: flex; flex-direction: column; gap: 2px; }
+.pg-nav__item {
+  display: flex; align-items: center; gap: var(--space-3);
+  min-height: 42px; padding: var(--space-2) var(--space-4);
+  font: 600 14px/1 var(--font-display); letter-spacing: .06em;
+  color: var(--cream); text-decoration: none;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+.pg-nav__item:hover { background: rgba(246, 236, 214, 0.08); }
+.pg-nav__item[aria-current="page"] { background-color: var(--parchment-100); background-image: var(--pg-grain); color: var(--ink); }
+.pg-nav__item svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.pg-nav__count { margin-left: auto; font: 13px var(--font-serif); opacity: .8; }
+
+@media (max-width: 860px) {
+  .pg-shell { grid-template-columns: minmax(0, 1fr); }
+  .pg-sidebar { z-index: 5; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4) 0; }
+  .pg-sidebar__hero { padding: 0; }
+  .pg-sidebar__hero .pg-seal { width: 40px; height: 40px; font-size: 17px; }
+  .pg-sidebar__foot { display: none; }
+  .pg-nav { order: 10; flex-direction: row; overflow-x: auto; width: calc(100% + 2 * var(--space-4)); margin: 0 calc(-1 * var(--space-4)); padding: 0 var(--space-4); }
+  .pg-nav__item { flex: none; border-radius: var(--radius-sm) var(--radius-sm) 0 0; padding: var(--space-2) var(--space-3); }
+  .pg-nav__count { display: none; }
+  .pg-main { padding: var(--space-5) var(--space-4) var(--space-7); }
+}
+
+/* --------------------------------------------------------------------------
+   Raster und Tafel — Dashboard-Flächen
+   -------------------------------------------------------------------------- */
+.pg-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-5); }
+.pg-grid > * { grid-column: span 12; }
+@media (min-width: 1040px) {
+  .pg-grid > .pg-span-4 { grid-column: span 4; }
+  .pg-grid > .pg-span-6 { grid-column: span 6; }
+  .pg-grid > .pg-span-8 { grid-column: span 8; }
+}
+.pg-panel {
+  background: var(--parchment-50);
+  border: 1px solid var(--parchment-300);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-none);
+}
+.pg-panel > :first-child { margin-top: 0; }
+.pg-panel > :last-child { margin-bottom: 0; }
+.pg-panel__title { margin: 0 0 var(--space-2); font: 700 18px/26px var(--font-serif); color: var(--ink); }
+
+/* --------------------------------------------------------------------------
+   Stepper — Wert mit − und +, optional mit Kostenhinweis
+   -------------------------------------------------------------------------- */
+.pg-stepper { display: inline-flex; align-items: center; gap: 4px; }
+.pg-stepper button {
+  width: 32px; height: 32px; padding: 0;
+  font: 700 18px/1 var(--font-serif); color: var(--ink-strong);
+  background: var(--parchment-200); border: 1px solid var(--ochre-500); border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.pg-stepper button:hover:not(:disabled) { background: var(--ochre-300); }
+.pg-stepper button:disabled { opacity: .35; cursor: not-allowed; }
+.pg-stepper button:focus-visible { outline: 2px solid var(--ochre-700); outline-offset: 1px; }
+.pg-stepper output,
+.pg-stepper input {
+  min-width: 2.2em; text-align: center;
+  font: 700 18px/1 var(--font-serif); color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.pg-stepper input {
+  width: 3.2em; height: 32px; padding: 0 4px;
+  background: var(--parchment-50); border: 1px solid var(--ochre-700); border-radius: var(--radius-sm);
+}
+.pg-stepper input:focus-visible { outline: 2px solid var(--ochre-700); outline-offset: 1px; }
+.pg-stepper__cost { display: block; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+
+/* --------------------------------------------------------------------------
+   Leiste — Füllstand (LeP, AsP) und Balkenliste
+   -------------------------------------------------------------------------- */
+.pg-meter { height: 14px; background: var(--parchment-200); border: 1px solid var(--parchment-burn); }
+.pg-meter__fill { display: block; height: 100%; background: linear-gradient(180deg, #a8392a, var(--blood-700)); transition: width 200ms ease; }
+.pg-meter--ochre .pg-meter__fill { background: linear-gradient(180deg, var(--ochre-500), var(--ochre-700)); }
+.pg-bars { display: grid; gap: 6px; }
+.pg-bar { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 4em; gap: var(--space-2); align-items: center; font-size: 15px; }
+.pg-bar > :last-child { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pg-bar__fill { display: block; height: 10px; background: var(--rose-400); }
+.pg-bar__fill--neg { background: var(--moss-600); }
+@media (max-width: 600px) { .pg-bar { grid-template-columns: 7.5em minmax(0, 1fr) 3.5em; font-size: 14px; } }
+
+/* --------------------------------------------------------------------------
+   Toast — kurze Rückmeldung unten rechts, z.B. ein Würfelergebnis
+   Baut auf pg-box auf: <div class="pg-box pg-toast pg-box--success">
+   -------------------------------------------------------------------------- */
+.pg-toast {
+  position: fixed; right: var(--space-5); bottom: var(--space-5); z-index: 20;
+  width: min(340px, calc(100vw - 2 * var(--space-4)));
+  margin: 0;
+  animation: pg-toast-in 180ms ease-out;
+}
+.pg-toast__close { position: absolute; top: 10px; right: 10px; min-height: 36px; min-width: 36px; padding: 0; font-size: 18px; }
+.pg-toast__row { display: flex; gap: 8px; margin: var(--space-2) 0; flex-wrap: wrap; }
+@keyframes pg-toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (max-width: 600px) { .pg-toast { right: var(--space-4); bottom: var(--space-4); } }
+
+/* --------------------------------------------------------------------------
+   Dialog — Rückfrage vor folgenreichen Aktionen (<dialog> mit pg-box)
+   -------------------------------------------------------------------------- */
+.pg-dialog { border: 0; padding: 0; background: transparent; width: min(440px, calc(100vw - 32px)); color: var(--ink); }
+.pg-dialog::backdrop { background: rgba(34, 16, 14, 0.6); }
+.pg-dialog > .pg-box { margin: 0; }
+.pg-dialog__actions { display: flex; gap: var(--space-2); justify-content: flex-end; flex-wrap: wrap; margin-top: var(--space-3); }
+
 @media (prefers-reduced-motion: reduce) {
-  .pg-btn { transition: none; }
+  .pg-btn, .pg-meter__fill { transition: none; }
+  .pg-toast { animation: none; }
 }
